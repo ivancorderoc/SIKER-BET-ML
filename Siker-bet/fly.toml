@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for siiker-bet on 2025-09-18T13:08:01+02:00
+# fly.toml app configuration file generated for siker-bet-holy-forest-3984 on 2025-09-23T10:35:19+02:00
 #
 # See https://fly.io/docs/reference/configuration/ for information about how to use this file.
 #
 
-app = 'siker-bet'
+app = 'siker-bet-holy-forest-3984'
 primary_region = 'cdg'
 
 [build]
