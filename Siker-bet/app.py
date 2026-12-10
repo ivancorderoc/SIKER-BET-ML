@@ -64,5 +64,9 @@ def about():
 def error():
     return render_template("error.html")
 
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("error.html"), 404
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000)

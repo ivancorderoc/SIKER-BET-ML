@@ -26,7 +26,7 @@ promoLink.addEventListener('click', showAgeConfirmation);
 const dialog = document.getElementById('ageConfirmationDialog');
 dialog.addEventListener("click", function(event) {
     if (event.target === dialog) {
-        dialog.style.display = 'none';
+        dialog.classList.remove('open');
     }
 });
 
