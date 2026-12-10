@@ -8,14 +8,12 @@ function confirmAge() {
     var ageConfirmationDialog = document.getElementById('ageConfirmationDialog');
     ageConfirmationDialog.classList.remove('open');
     window.location.href = "/promo";
-    // Aquí puedes agregar el código para redirigir a la página correspondiente después de confirmar la edad
 }
 
 function cancelAgeConfirmation() {
     var ageConfirmationDialog = document.getElementById('ageConfirmationDialog');
     ageConfirmationDialog.classList.remove('open');
-    window.location.href = "/error";
-    // Aquí puedes agregar el código para manejar la acción cuando el usuario cancela la confirmación de edad
+
 }
 
 const promoLink = document.getElementById('promoLink');

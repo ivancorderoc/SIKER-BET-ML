@@ -48,9 +48,9 @@ def predict():
     prediction = model.predict(final_features.reshape(1, -1))
 
     if prediction == 1:
-        return render_template("result-1.html", prediction="THE HOME TEAM WILL WIN")
+        return render_template("result-1.html", prediction="OUR PICK: THE HOME TEAM")
     else:
-        return render_template("result-2.html", prediction="THE AWAY TEAM WILL WIN")
+        return render_template("result-2.html", prediction="OUR PICK: THE AWAY TEAM")
 
 @app.route("/promo")
 def promo():

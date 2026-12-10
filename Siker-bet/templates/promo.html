@@ -123,32 +123,32 @@
 
     <form class="form" action="{{ url_for('predict') }}" method="post">
         <h1 style="text-align: center; color: #ffffff;">THIS ONE'S ON THE HOUSE</h1>
-        <h2 style="text-align: center; color: #29753d;">JOIN US</h2>
+        <h2 style="text-align: center; color: #29753d;">YOUR FREE NFL PICK</h2>
         <div class="table-container">
             <div class="table-cell">
-                <label for="Spread_favorite">Spread favorite:</label>
+                <label for="Spread_favorite">Point spread (favorite):</label>
                 <input type="number" name="Spread_favorite" id="Spread_favorite" required min="-30" max="0">
                 <br>
 
-                <label for="over_under_line">Over/Under Line:</label>
+                <label for="over_under_line">Over/under line:</label>
                 <input type="number" name="over_under_line" id="over_under_line" required min="30" max="64">
                 <br>
 
-                <label for="weather_temperature">Weather Temperature(°F):</label>
+                <label for="weather_temperature">Temperature (°F):</label>
                 <input type="number" name="weather_temperature" id="weather_temperature" required min="-3" max="97">
                 <br>
             </div>
 
             <div class="table-cell">
-                <label for="weather_humidity">Weather Humidity:</label>
+                <label for="weather_humidity">Humidity (%):</label>
                 <input type="number" name="weather_humidity" id="weather_humidity" required min="0" max="100">
                 <br>
 
-                <label for="total_points">Total Points:</label>
+                <label for="total_points">Total points:</label>
                 <input type="number" name="total_points" id="total_points" required min="3" max="106">
                 <br>
 
-        <label for="team_home_encoded">Home Team:</label>
+        <label for="team_home_encoded">Home team:</label>
         <select id="team_home_encoded" name="team_home_encoded">
             <option value="ARI">Arizona Cardinals</option>
             <option value="ATL">Atlanta Falcons</option>
@@ -181,14 +181,14 @@
             <option value="SF">San Francisco 49ers</option>
             <option value="TB">Tampa Bay Buccaneers</option>
             <option value="TEN">Tennessee Titans</option>
-            <option value="WAS">Washington Football Team</option>
+            <option value="WAS">Washington Commanders</option>
         </select>
         <br>
 
     </div>
     
     <div class="table-cell">
-        <label for="team_away_encoded">Away Team:</label>
+        <label for="team_away_encoded">Away team:</label>
         <select id="team_away_encoded" name="team_away_encoded">
             <option value="ARI">Arizona Cardinals</option>
             <option value="ATL">Atlanta Falcons</option>
@@ -221,11 +221,11 @@
             <option value="SF">San Francisco 49ers</option>
             <option value="TB">Tampa Bay Buccaneers</option>
             <option value="TEN">Tennessee Titans</option>
-            <option value="WAS">Washington Football Team</option>
+            <option value="WAS">Washington Commanders</option>
         </select>
         <br>        
                 <br>
-        <label for="team_favorite_id_encoded">Favorite Team:</label>
+        <label for="team_favorite_id_encoded">Betting favorite:</label>
         <select id="team_favorite_id_encoded" name="team_favorite_id_encoded">
             <option value="ARI">Arizona Cardinals</option>
             <option value="ATL">Atlanta Falcons</option>
@@ -258,8 +258,8 @@
             <option value="SF">San Francisco 49ers</option>
             <option value="TB">Tampa Bay Buccaneers</option>
             <option value="TEN">Tennessee Titans</option>
-            <option value="WAS">Washington Football Team</option>
-            <option value="PICK">Pick</option>
+            <option value="WAS">Washington Commanders</option>
+            <option value="PICK">Pick'em (no favorite)</option>
         </select>
             </div>
         </div>
@@ -269,7 +269,7 @@
         </div>
         {% endif %}
 
-        <button type="submit">SUBMIT</button>
+        <button type="submit">PREDICT</button>
     </form>
 
     <script>

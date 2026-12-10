@@ -9,7 +9,7 @@ COPY requirements.txt .
 # RUN apt-get update && apt-get install -y build-essential
 
 # Instalar dependencias de Python
-# RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copiar todo el código y recursos necesarios
 COPY . .
