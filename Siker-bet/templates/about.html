@@ -1,52 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% set active = 'about' %}
+{% block title %}SIKER-BET® | About{% endblock %}
+{% block description %}Why Siker-bet exists, what the name means, and how its NFL prediction model works.{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIKER-BET® | About</title>
-    <link rel="stylesheet" href="static/css/style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    
-</head>
+{% block content %}
+<section class="banner" aria-labelledby="aboutTitle">
+    <div class="container">
+        <h1 id="aboutTitle">Smart betting for NFL fans in Europe</h1>
+        <p class="lead">American football, basketball, hockey and baseball keep gaining fans in Europe. Siker-bet is built for them, starting with the NFL.</p>
+    </div>
+</section>
 
-<body>
-
-    <header class="header">
-        <a href="/" class="logo">SIKER-BET®</a>
-
-        <nav class="navbar">
-            <a href="/">Home</a>
-            <a href="#" class="promoLink">Promo</a>
-            <a href="https://www.linkedin.com/in/ivancorderoc/">Portfolio</a>
-            <a href="/about" class="active">About</a>
-        </nav>
-   
-    </header>
-
-    <section class="about">
-        <div class="container">
-            <div class="about-content">
-                <h1>SMART BETTING FOR SPORTS ENTHUSIASTS</h1>
-                    <p>American football, basketball, hockey and baseball keep gaining fans in Europe. Siker-bet is built for them, starting with the NFL.</p>
-                    <p>"Siker" is Hungarian for "success". The idea is simple: give fans better information before they place a bet.</p>
-                    <p>The first tool is a CatBoost model that predicts whether the home or the away team wins an NFL game. It was trained on historical games and uses eight inputs: the point spread, the over/under line, temperature and humidity at kickoff, total points, the home team, the away team and the betting favorite.</p>
-                    <p>Each prediction is a single call, home or away, with no confidence score attached. Treat it as one input among others, never as a guarantee.</p>
-                    <p>Follow the NFL? Try a free pick on the promo page. You must be 18 or older.</p>
-                <div class="btn-box">
-                </div>
-            </div>
+<section class="section" aria-labelledby="modelTitle">
+    <div class="container split">
+        <div class="fig-block">
+            <h2 id="modelTitle" class="visually-hidden">The model</h2>
+            <p class="fig">66.7 %</p>
+            <p>of 2020–2026 games called right, the same as betting on the favorite.</p>
         </div>
-        <div class="home-sci">
-            <a href="https://github.com/ivancorderoc"><i class="bx bxl-github"></i></a>
-            <a href="https://www.linkedin.com/in/ivancorderoc/"><i class="bx bxl-linkedin"></i></a>
+        <div class="prose">
+            <p>The model is a logistic regression trained on NFL games from 2002 to 2026. It reads the point spread, the over/under line, the points each team is expected to score from those two lines, and the gap between the two teams’ Elo ratings.</p>
+            <p>Before that final fit, the same model was trained only on games up to 2019 and tested on the 2020 to 2026 seasons. The bookmakers’ line already holds most of what public data can tell you, so the model matches the favorite rather than beating it. What it adds is a probability for each game.</p>
         </div>
-    </section>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-    </script>
+    </div>
+</section>
 
-</body>
-
-</html>
+<section class="section--band" aria-labelledby="nameTitle">
+    <div class="container statement">
+        <h2 id="nameTitle" class="visually-hidden">The name</h2>
+        <p class="big">“Siker” is Hungarian for “success”.</p>
+        <p class="lead">The idea is simple: give fans better information before they place a bet. Follow the NFL? Try a free pick.</p>
+        <div class="actions">
+            <a href="/promo" class="btn btn--primary" data-age-gate>Get a free pick</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,61 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}SIKER-BET® | 404{% endblock %}
+{% block description %}This page doesn't exist.{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIKER-BET® | 404</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #000000;
-            text-align: center;
-            padding-top: 100px;
-        }
-
-        h1 {
-            font-size: 36px;
-            color: #29753d;
-            margin-bottom: 20px;
-        }
-
-        p {
-            font-size: 18px;
-            color: #ffffff;
-            margin-bottom: 30px;
-        }
-
-        .error-code {
-            font-size: 100px;
-            font-style:normal;
-            color: #29753d;
-            margin-bottom: 10px;
-        }
-
-        .taco {
-            width: 200px;
-            margin-bottom: 30px;
-        }
-
-        a {
-            color: #29753d;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-
-<body>
-    <h1>Where's my taco?</h1>
-    <p>This page doesn't exist. Neither does the taco.</p>
-    <div class="error-code">404</div>
-    <img class="taco" src="/static/images/taco.jpeg" alt="Taco" />
-    <p><a href="/">BACK TO THE HOMEPAGE</a></p>
-</body>
-
-</html>
+{% block content %}
+<section class="container lost" aria-labelledby="lostTitle">
+    <div class="lost__text">
+        <p class="fig" aria-hidden="true">404</p>
+        <h1 id="lostTitle">Where’s my taco?</h1>
+        <p class="lead">This page doesn’t exist. Neither does the taco.</p>
+        <div class="actions">
+            <a href="/" class="btn btn--primary">Back to the homepage</a>
+        </div>
+    </div>
+    <figure>
+        <img src="{{ url_for('static', filename='images/taco.jpeg') }}" width="450" height="450" alt="A cartoon taco with the words “Let’s taco bout it”">
+    </figure>
+</section>
+{% endblock %}

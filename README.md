@@ -1,32 +1,70 @@
-<h1 align="center"><strong>SIKER-BET® - Proyecto Machine Learning</strong></h1>
+<h1 align="center">SIKER-BET®</h1>
 
-<div id="header" align="center">
-  <img src="Siker-bet/static/images/cover.png" width="" alt="Siker-bet Logo"/>
-</div>
+<p align="center">
+  <img src="Siker-bet/static/images/cover.png" alt="Siker-bet logo"/>
+</p>
 
+<p align="center"><a href="https://siker-bet-nnza.onrender.com">siker-bet-nnza.onrender.com</a></p>
 
-<h1 align="center">
-  <a href="https://sikerbet.fly.dev">SIKER-BET®</a>
-<p align="center">👆🏼👆🏼👆🏼</p>
-</h1>
+Siker-bet is a Flask app that predicts the winner of an NFL game, home or away, from the betting line and the teams. It started as a machine learning project and is built as a concept product for NFL fans in Europe.
 
+"Siker" is Hungarian for "success".
 
+## How it works
 
-> _"Tu camino hacia el éxito en las apuestas deportivas"_
+The model is a logistic regression trained on NFL games from 2002 to 2026 ([nflverse](https://github.com/nflverse/nfldata) data). It reads six features, all known before kickoff:
 
-SIKER-BET® es una empresa innovadora que lleva la emoción de los deportes estadounidenses, incluyendo NHL, NFL, NBA y MLB, a Europa. Nuestra plataforma tiene como objetivo aprovechar el creciente interés en estos deportes y ofrece una experiencia única y personalizada de apuestas deportivas para los aficionados.
+| Feature | Where it comes from |
+| --- | --- |
+| Point spread, from the home team's side | the form (favorite and line) |
+| Over/under line | the form |
+| Implied points for each team | (total ± spread) / 2 |
+| Elo difference and Elo win probability | `model/team_state.json`, ratings after every game since 1999 |
 
-## Acerca de SIKER-BET®
+It returns the home team's win probability. Training, tuning and the full evaluation live in [ML_NFL_BET](https://github.com/ivancorderoc/ML_NFL_BET) (`src/train_v2.py`).
 
-El nombre "Siker" tiene un significado especial, ya que proviene del albanés y se traduce como "éxito". En SIKER-BET®, estamos apasionados por empoderar a nuestros clientes con las herramientas necesarias para lograr el éxito en sus actividades de apuestas deportivas. Nuestro compromiso es ofrecer un enfoque distintivo respaldado por tecnología de vanguardia.
+### How good it is
 
-## Características destacadas
+Trained on 2002–2019 and tested on the 2020–2026 seasons (1,881 games):
 
-- Modelo avanzado de aprendizaje automático para pronósticos inteligentes en NFL.
-- Análisis meticuloso de datos históricos, estadísticas de jugadores y tendencias de equipos.
-- Entorno seguro y amigable para explorar una amplia gama de opciones de apuestas.
+| | Accuracy | Log loss |
+| --- | --- | --- |
+| Always pick the home team | 53.7 % | 0.693 |
+| Always pick the betting favorite | 66.7 % | |
+| This model | 66.7 % | 0.608 |
 
-## Cómo Empezar
+It matches the betting favorite rather than beating it: the bookmakers' line already holds most of what public data says. What the model adds is a calibrated probability for each game.
 
-Si eres un apasionado aficionado de los deportes estadounidenses y deseas elevar tu experiencia de apuestas, SIKER-BET® es tu mejor aliado. Únete a nosotros ahora y experimenta el poder de la inteligencia artificial aplicada a las apuestas deportivas. Prepárate para alcanzar el éxito con SIKER-BET®.
+The first version of the model used `total_points`, the final score of the game it was predicting. That column is gone; on the same test seasons that version reached 60.4 %.
 
+### Keeping it current
+
+`model/team_state.json` holds each team's Elo as of the last game in the training data (the date is in the file and on the result page). Run `python train_v2.py --refresh` in ML_NFL_BET (it downloads the latest games with nflreadpy) and copy `model_v2.joblib` and `team_state.json` into `Siker-bet/model/`.
+
+## Run it locally
+
+Python 3.11:
+
+```bash
+cd Siker-bet
+pip install -r requirements.txt
+python app.py            # http://localhost:8000
+```
+
+## Deploy
+
+`render.yaml` deploys `Siker-bet/` on Render as a Python web service with gunicorn (`gunicorn app:app --bind 0.0.0.0:$PORT`). Every push to `main` redeploys it.
+
+## Structure
+
+```
+Siker-bet/
+  app.py              Flask routes and the prediction
+  serving.py          builds the features for one game
+  model/              model_v2.joblib (the model), team_state.json (Elo per team)
+  templates/          base.html and one template per page
+  static/css/         tokens.css (colours, type, spacing), base.css, style.css
+  static/fonts/       Mona Sans, self-hosted (SIL Open Font License)
+```
+
+Over-18s only. A prediction is never a guarantee.

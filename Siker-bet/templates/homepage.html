@@ -1,144 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% set active = 'home' %}
+{% block title %}SIKER-BET® | NFL winner picks{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIKER-BET® | Homepage</title>
-    <link rel="stylesheet" href="static/css/style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <style>
-        .age-confirmation {
-            display: none;
-            position: fixed;
-            top: 68%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.8);
-            opacity: 0;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 38vh;
-            width: 41.5vw;
-            background-color: #000;
-            color: #fff;
-            border-radius: 8px;
-            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.6);
-            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
-        }
-        
-        .age-confirmation.open {
-            display: flex;
-            transform: translate(-50%, -50%) scale(1);
-            opacity: 1;
-        }
-        
-        .age-confirmation h2 {
-            font-size: 34px;
-            font-weight: bold;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        .age-confirmation p {
-            font-size: 20px;
-            margin-bottom: 20px;
-            text-decoration: underline;
-            text-align: center;
-        }
-        
-        .age-confirmation .button-container {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-        }
-        
-        .age-confirmation button {
-            padding: 10px 20px;
-            font-size: 20px;
-            background-color: #29753d;
-            border: none;
-            border-radius: 8px;
-            color: #ffffff;
-            cursor: pointer;
-            text-shadow: 1px 1px 3px rgb(0, 0, 0);
-        }
-        
-        .age-confirmation button:hover {
-            background-color: #1f5c2a;
-            text-shadow: 1px 1px 3px rgb(0, 0, 0);
-        }
-        
-        dialog[open] {
-            display: flex;
-        }
-        
-        dialog::backdrop {
-            background-color: rgba(0, 0, 0, 0.862);
-        }
-
-@keyframes showRight {
-    100% {
-        width: 0;
-    }
-}
-
-@keyframes manipActiveHover {
-    100% {
-        pointer-events: auto;
-    }
-}
-
-        
-    </style>
-</head>
-
-<body>
-
-    <header class="header">
-        <a href="/" class="logo">SIKER-BET®</a>
-
-        <nav class="navbar">
-            <a href="/" class="active">Home</a>
-            <a href="#" id="promoLink">Promo</a>
-            <a href="https://www.linkedin.com/in/ivancorderoc/">Portfolio</a>
-            <a href="/about">About</a>
-        </nav>
-    </header>
-
-    <section class="home">
-        <div class="container">
-            <div class="home-content">
-                <h1>SIKER-BET®</h1>
-                <h3>Trust the process</h3>
-                <p>Siker-bet predicts the winner of an NFL game with a machine learning model trained on past seasons. Enter the betting line and the weather, pick the teams, and get a home or away call. Over-18s only.</p>
-                <div class="btn-box">
-                    <a href="#" class="btn" onclick="showAgeConfirmation(event)">FREE PICK</a>
-                    <a href="/about">About</a>
-                </div>
+{% block content %}
+<section class="poster" aria-labelledby="heroTitle">
+    <figure class="poster__photo" data-slot="hero" data-alt="An NFL player in a dark stadium tunnel">
+        <img src="{{ url_for('static', filename='images/home-1920.webp') }}"
+             srcset="{{ url_for('static', filename='images/home-1280.webp') }} 1280w, {{ url_for('static', filename='images/home-1920.webp') }} 1920w, {{ url_for('static', filename='images/home-2560.webp') }} 2560w"
+             sizes="100vw" width="3360" height="2100" alt="" fetchpriority="high">
+    </figure>
+    <div class="container">
+        <div class="poster__text settle">
+            <h1 id="heroTitle">Home or away, before kickoff.</h1>
+            <p class="lead">A machine learning model picks the NFL winner from the betting line.</p>
+            <div class="actions">
+                <a href="/promo" class="btn btn--primary" data-age-gate>Get a free pick</a>
+                <a href="/about" class="btn">How it works</a>
             </div>
         </div>
-        <div class="home-sci">
-            <a href="https://github.com/ivancorderoc"><i class="bx bxl-github"></i></a>
-            <a href="https://www.linkedin.com/in/ivancorderoc/"><i class="bx bxl-linkedin"></i></a>
+    </div>
+</section>
+
+<section class="section" aria-labelledby="inputsTitle">
+    <div class="container">
+        <div class="head-block">
+            <h2 id="inputsTitle">What the model reads</h2>
+            <p class="lead">The line you enter, plus each team’s Elo rating.</p>
         </div>
+        <ol class="rows">
+            <li><h3>Point spread</h3><p>The favorite’s line. <span class="range">−30 to 0</span></p></li>
+            <li><h3>Over/under line</h3><p>The bookmakers’ total. <span class="range">30 to 64</span></p></li>
+            <li><h3>Implied points</h3><p>What each team is expected to score, worked out from the spread and the total.</p></li>
+            <li><h3>Elo rating</h3><p>A running strength score for each team, updated after every game since 1999.</p></li>
+            <li><h3>The teams</h3><p>Home, away and the betting favorite, from all 32 franchises.</p></li>
+        </ol>
+    </div>
+</section>
 
-        <span class="home-imgHover"></span>
-    </section>
-
-    <dialog id="ageConfirmationDialog" class="age-confirmation">
-        <h2>Are you 18 or older?</h2>
-        <p>Predictions are for adults only.</p>
-        <div class="button-container">
-            <button onclick="confirmAge()">Yes</button>
-            <button onclick="cancelAgeConfirmation()">No</button>
+<section class="section--band" aria-labelledby="closeTitle">
+    <div class="container statement">
+        <p class="big">One call, home or away, with the chance the model gives it.</p>
+        <p class="lead">Tested on 2020–2026 games it had not seen, it picked the winner 66.7 % of the time, the same as betting on the favorite. Treat it as one input among others.</p>
+        <h2 id="closeTitle" class="visually-hidden">Try it</h2>
+        <div class="actions">
+            <a href="/promo" class="btn" data-age-gate>Try it on this week’s game</a>
         </div>
-    </dialog>
-
-    <script src="/static/js/script-box.js"></script>
-    
-
-</body> 
-
-</html>
+    </div>
+</section>
+{% endblock %}
