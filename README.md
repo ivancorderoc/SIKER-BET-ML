@@ -51,6 +51,16 @@ pip install -r requirements.txt
 python app.py            # http://localhost:8000
 ```
 
+## Tests
+
+```bash
+cd Siker-bet
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q tests
+```
+
+They cover the pages, the 404, the prediction form (valid picks and every validation error) and the feature building in `serving.py`. GitHub Actions runs them on every push and pull request (`.github/workflows/tests.yml`).
+
 ## Deploy
 
 `render.yaml` deploys `Siker-bet/` on Render as a Python web service with gunicorn (`gunicorn app:app --bind 0.0.0.0:$PORT`). Every push to `main` redeploys it.

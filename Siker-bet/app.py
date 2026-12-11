@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, render_template_string, request
 
 import serving
 
@@ -67,14 +67,22 @@ def about():
     return render_template("about.html")
 
 
-@app.route("/error")
-def error():
-    return render_template("error.html")
+NOT_FOUND = """{% extends "base.html" %}
+{% block title %}SIKER-BET | Page not found{% endblock %}
+{% block content %}
+<section class="banner" aria-labelledby="notFound">
+    <div class="container">
+        <h1 id="notFound">Page not found</h1>
+        <p class="lead">That page doesn’t exist.</p>
+        <div class="actions"><a href="/" class="btn btn--primary">Back to the homepage</a></div>
+    </div>
+</section>
+{% endblock %}"""
 
 
 @app.errorhandler(404)
 def not_found(e):
-    return render_template("error.html"), 404
+    return render_template_string(NOT_FOUND), 404
 
 
 if __name__ == "__main__":
