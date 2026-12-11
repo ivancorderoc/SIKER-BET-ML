@@ -1,12 +1,14 @@
 // Age gate: every link marked data-age-gate opens the dialog before /promo.
 // Without the dialog or without script, the link simply goes to /promo.
 const ageConfirmationDialog = document.getElementById('ageConfirmationDialog');
+const ageAsk = document.getElementById('ageAsk');
 const ageRefusal = document.getElementById('ageRefusal');
 
 function showAgeConfirmation(event) {
     if (!ageConfirmationDialog || typeof ageConfirmationDialog.showModal !== 'function') return;
     event.preventDefault();
-    if (ageRefusal) ageRefusal.hidden = true;
+    ageAsk.hidden = false;
+    ageRefusal.hidden = true;
     ageConfirmationDialog.showModal();
 }
 
@@ -15,7 +17,13 @@ function confirmAge() {
 }
 
 function cancelAgeConfirmation() {
-    if (ageRefusal) ageRefusal.hidden = false;
+    ageAsk.hidden = true;
+    ageRefusal.hidden = false;
+    ageRefusal.querySelector('button').focus();
+}
+
+function closeAgeConfirmation() {
+    ageConfirmationDialog.close();
 }
 
 document.querySelectorAll('[data-age-gate]').forEach(function (link) {

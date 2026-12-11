@@ -16,7 +16,7 @@
   --color-accent: oklch(50% 0.12 150); --color-accent-2: oklch(76% 0.15 150); --color-accent-ink: oklch(97% 0.008 150); --color-focus: oklch(80% 0.17 150);
   --color-scrim: oklch(13% 0.012 152 / 0.82);
   --font-display: "Mona Sans", "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-display); --font-outlier: var(--font-display);
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
+  --radius-card: 20px; --radius-input: 12px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 24px 48px -24px oklch(6% 0.012 152 / 0.7);
   --tracking-display: -0.015em; --display-weight: 300; --display-stretch: 125%;
 }

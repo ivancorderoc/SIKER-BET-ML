@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}SIKER-BET®{% endblock %}</title>
+    <title>{% block title %}SIKER-BET{% endblock %}</title>
     <meta name="description" content="{% block description %}Siker-bet predicts the winner of an NFL game, home or away, with a machine learning model. Over-18s only.{% endblock %}">
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
     <link rel="preload" href="{{ url_for('static', filename='fonts/mona-sans-wdth.woff2') }}" as="font" type="font/woff2" crossorigin>
@@ -16,7 +16,7 @@
 
     <header class="site-nav">
         <nav class="container" aria-label="Main">
-            <a href="/" class="wordmark">SIKER-BET<sup>®</sup></a>
+            <a href="/" class="wordmark">SIKER-BET</a>
             <ul class="nav-links">
                 <li><a href="/about" {% if active == 'about' %}aria-current="page"{% endif %}>About</a></li>
                 <li class="hide-s"><a href="https://www.linkedin.com/in/ivancorderoc/">Portfolio</a></li>
@@ -31,8 +31,8 @@
 
     <footer class="site-foot">
         <div class="container">
-            <p class="mast">SIKER-BET<sup>®</sup></p>
-            <p class="motto">Trust the process.</p>
+            <p class="mast">SIKER-BET</p>
+            <p class="motto">Siker is success.</p>
             <div class="foot-row">
                 <ul class="foot-links">
                     <li><a href="/about">About</a></li>
@@ -45,12 +45,25 @@
     </footer>
 
     <dialog id="ageConfirmationDialog" class="age-dialog" aria-labelledby="ageTitle">
-        <h2 id="ageTitle">Are you 18 or older?</h2>
-        <p>Predictions are for adults only.</p>
-        <p class="refusal" id="ageRefusal" hidden>Then this one has to wait. Come back when you’re 18.</p>
-        <div class="actions">
-            <button type="button" class="btn btn--primary" onclick="confirmAge()">Yes, I’m 18 or older</button>
-            <button type="button" class="btn" onclick="cancelAgeConfirmation()">No</button>
+        <button type="button" class="age-dialog__close" aria-label="Close" onclick="closeAgeConfirmation()">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <div class="age-dialog__body" id="ageAsk">
+            <p class="age-dialog__badge" aria-hidden="true">18+</p>
+            <h2 id="ageTitle">Are you 18 or older?</h2>
+            <p>The picks are about betting, so they’re for adults only.</p>
+            <div class="age-dialog__actions">
+                <button type="button" class="btn btn--primary" onclick="confirmAge()">Yes, I’m 18 or older</button>
+                <button type="button" class="btn" onclick="cancelAgeConfirmation()">No</button>
+            </div>
+        </div>
+        <div class="age-dialog__body" id="ageRefusal" hidden>
+            <p class="age-dialog__badge" aria-hidden="true">18+</p>
+            <h2>Come back when you’re 18</h2>
+            <p>The picks will still be here.</p>
+            <div class="age-dialog__actions">
+                <button type="button" class="btn" onclick="closeAgeConfirmation()">Back to the site</button>
+            </div>
         </div>
     </dialog>
 

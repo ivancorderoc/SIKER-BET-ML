@@ -39,15 +39,18 @@ def predict():
     if not (-30 <= spread <= 0 and 30 <= total <= 64):
         return promo_page("The spread goes from −30 to 0 and the over/under line from 30 to 64.", form, 400)
     try:
-        p_home = serving.predict_home_win(home, away, favorite, spread, total)
+        p_home, details = serving.predict_home_win(home, away, favorite, spread, total)
     except ValueError as err:
         return promo_page(str(err), form, 400)
 
     home_wins = p_home >= 0.5
     context = {
-        "home": TEAMS[home], "away": TEAMS[away],
+        "home": TEAMS[home], "away": TEAMS[away], "home_code": home, "away_code": away,
+        "winner": TEAMS[home] if home_wins else TEAMS[away],
         "probability": round(100 * (p_home if home_wins else 1 - p_home)),
-        "as_of": serving.STATE_AS_OF,
+        "p_home": round(100 * p_home), "p_away": 100 - round(100 * p_home),
+        "favorite": TEAMS.get(favorite, "No favorite"), "spread": spread,
+        "details": details, "as_of": serving.STATE_AS_OF,
     }
     if home_wins:
         return render_template("result-1.html", prediction="Home", **context)

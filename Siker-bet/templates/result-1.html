@@ -1,18 +1,8 @@
 {% extends "base.html" %}
 {% set active = 'promo' %}
-{% block title %}SIKER-BET® | Your pick: home team{% endblock %}
+{% block title %}SIKER-BET | Your pick: {{ winner }}{% endblock %}
 {% block description %}The model's pick for your NFL game.{% endblock %}
 
 {% block content %}
-<section class="pick" aria-labelledby="pickCall">
-    <div class="container">
-        <h1 class="pick__call" id="pickCall">{{ prediction }}</h1>
-        <p class="lead">{{ away }} at {{ home }}: the model gives the home team a {{ probability }} % chance to win.</p>
-        <p class="pick__meta">Elo ratings as of {{ as_of }}. Treat the pick as one input among others, never as a guarantee.</p>
-        <div class="actions">
-            <a href="/promo" class="btn btn--primary">Try another game</a>
-            <a href="/about" class="btn">How the model works</a>
-        </div>
-    </div>
-</section>
+{% include "_pick.html" %}
 {% endblock %}

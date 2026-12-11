@@ -1,0 +1,47 @@
+{% set home_wins = prediction == 'Home' %}
+<section class="pick" aria-labelledby="pickCall">
+    <div class="container pick__grid">
+        <div class="pick__main">
+            <p class="matchup" aria-label="{{ away }} at {{ home }}">
+                <span class="matchup__team {% if not home_wins %}is-pick{% endif %}">{{ away_code }}</span>
+                <span class="matchup__at" aria-hidden="true">at</span>
+                <span class="matchup__team {% if home_wins %}is-pick{% endif %}">{{ home_code }}</span>
+            </p>
+            <h1 class="pick__call" id="pickCall">{{ winner }}</h1>
+            <p class="lead">Our pick {{ 'at home' if home_wins else 'on the road' }}.</p>
+        </div>
+
+        <div class="odds" aria-label="Win chances">
+            <p class="odds__figure">{{ probability }}<span class="odds__unit"> %</span></p>
+            <p class="odds__label">chance to win</p>
+            <div class="chance" role="img" aria-label="{{ away }} {{ p_away }} %, {{ home }} {{ p_home }} %">
+                <span class="chance__bar {% if not home_wins %}is-pick{% endif %}" style="flex-grow: {{ p_away }}"></span>
+                <span class="chance__bar {% if home_wins %}is-pick{% endif %}" style="flex-grow: {{ p_home }}"></span>
+            </div>
+            <div class="chance__legend">
+                <span>{{ away_code }} {{ p_away }} %</span>
+                <span>{{ home_code }} {{ p_home }} %</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="actions pick__actions">
+            <a href="/promo" class="btn btn--primary">Try another game</a>
+            <a href="/about" class="btn">How the model works</a>
+        </div>
+
+        <details class="behind">
+            <summary>Behind this pick</summary>
+            <dl class="behind__grid">
+                <div><dt>Point spread, from {{ home_code }}’s side</dt><dd>{{ '%+.1f' % details.spread_home }}</dd></div>
+                <div><dt>Over/under line</dt><dd>{{ '%.1f' % details.total }}</dd></div>
+                <div><dt>Implied points, {{ home_code }} / {{ away_code }}</dt><dd>{{ '%.1f' % details.home_implied }} / {{ '%.1f' % details.away_implied }}</dd></div>
+                <div><dt>Elo, {{ home_code }} / {{ away_code }}</dt><dd>{{ details.elo_home|round|int }} / {{ details.elo_away|round|int }}</dd></div>
+                <div><dt>Elo gap with home edge</dt><dd>{{ '%+d' % details.elo_diff|round|int }}</dd></div>
+                <div><dt>Elo alone says {{ home_code }} wins</dt><dd>{{ (100 * details.elo_prob)|round|int }} %</dd></div>
+            </dl>
+            <p class="behind__note">A logistic regression reads the line, the total, the implied points and the Elo gap. Elo ratings as of {{ as_of }}. Tested on 2020–2026 games, it picked the winner 66.7 % of the time, the same as betting on the favorite. Treat it as one input among others, never as a guarantee.</p>
+        </details>
+    </div>
+</section>

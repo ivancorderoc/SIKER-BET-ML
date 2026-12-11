@@ -20,7 +20,9 @@ ELO_HFA = _state["elo_hfa"]
 
 
 def predict_home_win(home, away, favorite, spread, total):
-    """home, away, favorite: team codes ('PICK' for no favorite).
+    """Returns (home win probability, the numbers behind it).
+
+    home, away, favorite: team codes ('PICK' for no favorite).
     spread: the favorite's line, 0 or negative (e.g. -3.5). total: the over/under line."""
     teams = _state["teams"]
     if home not in teams or away not in teams:
@@ -43,4 +45,11 @@ def predict_home_win(home, away, favorite, spread, total):
         "elo_prob": 1 / (1 + 10 ** (-elo_diff / 400)),
     }
     X = pd.DataFrame([row])[FEATURES]
-    return float(_bundle["model"].predict_proba(X)[0, 1])
+    p_home = float(_bundle["model"].predict_proba(X)[0, 1])
+    details = {
+        "spread_home": spread_home, "total": total,
+        "home_implied": row["home_implied"], "away_implied": row["away_implied"],
+        "elo_home": teams[home]["elo"], "elo_away": teams[away]["elo"],
+        "elo_diff": elo_diff, "elo_prob": row["elo_prob"],
+    }
+    return p_home, details

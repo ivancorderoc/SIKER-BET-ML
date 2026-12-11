@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set active = 'about' %}
-{% block title %}SIKER-BET® | About{% endblock %}
+{% block title %}SIKER-BET | About{% endblock %}
 {% block description %}Why Siker-bet exists, what the name means, and how its NFL prediction model works.{% endblock %}
 
 {% block content %}
@@ -14,19 +14,33 @@
 <section class="section" aria-labelledby="modelTitle">
     <div class="container split">
         <div class="fig-block">
-            <h2 id="modelTitle" class="visually-hidden">The model</h2>
             <p class="fig">66.7 %</p>
             <p>of 2020–2026 games called right, the same as betting on the favorite.</p>
         </div>
         <div class="prose">
-            <p>The model is a logistic regression trained on NFL games from 2002 to 2026. It reads the point spread, the over/under line, the points each team is expected to score from those two lines, and the gap between the two teams’ Elo ratings.</p>
-            <p>Before that final fit, the same model was trained only on games up to 2019 and tested on the 2020 to 2026 seasons. The bookmakers’ line already holds most of what public data can tell you, so the model matches the favorite rather than beating it. What it adds is a probability for each game.</p>
+            <h2 id="modelTitle">The model</h2>
+            <p>It reads the betting line you enter and how strong each team has been lately, then gives a pick and the chance it wins.</p>
+            <p>The bookmakers’ line already holds most of what public data can tell you, so the model matches the favorite rather than beating it. What it adds is a chance for each game.</p>
         </div>
+    </div>
+    <div class="container">
+        <details class="behind">
+            <summary>How it was built</summary>
+            <dl class="behind__grid">
+                <div><dt>Model</dt><dd>Logistic regression</dd></div>
+                <div><dt>Inputs</dt><dd>Point spread, over/under line, each team’s implied points, the Elo gap</dd></div>
+                <div><dt>Data</dt><dd>nflverse, every game since 1999</dd></div>
+                <div><dt>Training</dt><dd>2002–2019 to test it, then every season to date for the live model</dd></div>
+                <div><dt>Test, 2020–2026</dt><dd>66.7 % right; always the favorite, 66.7 %; always the home team, 53.7 %</dd></div>
+                <div><dt>Tried and dropped</dt><dd>LightGBM, CatBoost, recent form, rest days, weather, synthetic data</dd></div>
+            </dl>
+            <p class="behind__note">Code and the full report: <a class="text-link" href="https://github.com/ivancorderoc/ML_NFL_BET">ML_NFL_BET on GitHub</a></p>
+        </details>
     </div>
 </section>
 
 <section class="section--band" aria-labelledby="nameTitle">
-    <div class="container statement">
+    <div class="container statement statement--split">
         <h2 id="nameTitle" class="visually-hidden">The name</h2>
         <p class="big">“Siker” is Hungarian for “success”.</p>
         <p class="lead">The idea is simple: give fans better information before they place a bet. Follow the NFL? Try a free pick.</p>

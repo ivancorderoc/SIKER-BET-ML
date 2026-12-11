@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set active = 'promo' %}
-{% block title %}SIKER-BET® | Free pick{% endblock %}
+{% block title %}SIKER-BET | Free pick{% endblock %}
 {% block description %}Enter the betting line, the weather and the teams of an NFL game, and get a free home or away pick.{% endblock %}
 
 {% block content %}
@@ -15,8 +15,8 @@
     <div class="container tool">
         <div class="tool__aside">
             <h2 class="visually-hidden">About this pick</h2>
-            <p>The model reads the line you enter plus each team’s Elo rating, a running score of strength from every game since 1999.</p>
-            <p class="meta">Ratings as of {{ as_of }}.</p>
+            <p>The model reads the line you enter and how strong each team has been lately.</p>
+            <p class="meta">Team ratings as of {{ as_of }}.</p>
             <p class="meta">Over-18s only. A pick is never a guarantee.</p>
         </div>
 
@@ -26,12 +26,12 @@
                 <legend>The betting line</legend>
                 <div class="field">
                     <label for="Spread_favorite">Point spread (favorite)</label>
-                    <input type="number" name="Spread_favorite" id="Spread_favorite" required min="-30" max="0" step="0.5" inputmode="decimal" aria-describedby="spreadHint" value="{{ values.get('Spread_favorite', '') }}">
-                    <span class="hint" id="spreadHint">−30 to 0, e.g. −3.5</span>
+                    <input type="number" name="Spread_favorite" id="Spread_favorite" required min="-30" max="0" step="0.5" inputmode="decimal" aria-describedby="spreadHint" value="{{ values.get('Spread_favorite', '') }}" placeholder="−3.5">
+                    <span class="hint" id="spreadHint">−30 to 0. Nine in ten NFL lines since 2015 sit between −1 and −10.</span>
                 </div>
                 <div class="field">
                     <label for="over_under_line">Over/under line</label>
-                    <input type="number" name="over_under_line" id="over_under_line" required min="30" max="64" step="0.5" inputmode="decimal" aria-describedby="ouHint" value="{{ values.get('over_under_line', '') }}">
+                    <input type="number" name="over_under_line" id="over_under_line" required min="30" max="64" step="0.5" inputmode="decimal" aria-describedby="ouHint" value="{{ values.get('over_under_line', '') }}" placeholder="44.5">
                     <span class="hint" id="ouHint">30 to 64</span>
                 </div>
             </fieldset>

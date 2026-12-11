@@ -1,4 +1,4 @@
-<h1 align="center">SIKER-BET®</h1>
+<h1 align="center">SIKER-BET</h1>
 
 <p align="center">
   <img src="Siker-bet/static/images/cover.png" alt="Siker-bet logo"/>
