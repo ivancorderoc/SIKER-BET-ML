@@ -40,3 +40,21 @@ def test_every_team_in_the_form_has_a_rating():
 def test_invalid_games_raise(home, away, favorite):
     with pytest.raises(ValueError):
         serving.predict_home_win(home, away, favorite, -3, 45)
+
+
+def test_upcoming_games_are_well_formed():
+    import app
+    for g in serving.this_week():
+        assert g["home"] in app.TEAMS and g["away"] in app.TEAMS
+        assert g["favorite"] in (g["home"], g["away"], "PICK")
+        assert -30 <= g["spread"] <= 0 and 30 <= g["total"] <= 64
+        assert set(g["injuries"]) == {"home", "away"}
+
+
+def test_injury_report_only_for_scheduled_matchups():
+    assert serving.injury_report("ZZZ", "YYY") is None
+
+
+def test_app_works_without_upcoming_file(monkeypatch):
+    monkeypatch.setattr(serving, "_upcoming", {"games": []})
+    assert serving.this_week() == []

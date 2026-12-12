@@ -37,9 +37,13 @@ It matches the betting favorite rather than beating it: the bookmakers' line alr
 
 The first version of the model used `total_points`, the final score of the game it was predicting. That column is gone; on the same test seasons that version reached 60.4 %.
 
+### This week's games
+
+The form page lists the current NFL week's games with the nflverse spread and total, so a fan can pick one instead of typing the line. The pick page adds an injury note for those games: a change at quarterback and starters listed Out, Doubtful or Questionable. It comes from `model/upcoming.json`, written by `upcoming.py` in ML_NFL_BET. The model does not read injuries; the line already prices them in.
+
 ### Keeping it current
 
-`model/team_state.json` holds each team's Elo as of the last game in the training data (the date is in the file and on the result page). Run `python train_v2.py --refresh` in ML_NFL_BET (it downloads the latest games with nflreadpy) and copy `model_v2.joblib` and `team_state.json` into `Siker-bet/model/`.
+`model/team_state.json` holds each team's Elo as of the last game in the training data (the date is in the file and on the result page). Run `python train_v2.py --refresh` in ML_NFL_BET (it downloads the latest games with nflreadpy) and copy `model_v2.joblib` and `team_state.json` into `Siker-bet/model/`. Run `python upcoming.py` a few times a week and copy `upcoming.json` the same way.
 
 ## Run it locally
 

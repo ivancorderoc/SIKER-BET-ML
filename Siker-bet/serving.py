@@ -53,3 +53,51 @@ def predict_home_win(home, away, favorite, spread, total):
         "elo_diff": elo_diff, "elo_prob": row["elo_prob"],
     }
     return p_home, details
+
+
+# ---------------------------------------------------------------- this week's games
+
+def _load_upcoming():
+    path = MODEL_DIR / "upcoming.json"
+    if not path.exists():
+        return {"games": []}
+    try:
+        return json.loads(path.read_text())
+    except ValueError:
+        return {"games": []}
+
+
+_upcoming = _load_upcoming()
+UPCOMING_UPDATED = _upcoming.get("generated", "")[:10]
+
+
+def _kickoff(game):
+    """'Sun 13 Dec · 1:00 pm ET' from the nflverse date and Eastern kickoff time."""
+    from datetime import datetime
+
+    day = datetime.strptime(game["gameday"], "%Y-%m-%d")
+    try:
+        t = datetime.strptime(game.get("gametime_et") or "", "%H:%M")
+        clock = t.strftime("%I:%M %p").lstrip("0").lower() + " ET"
+    except ValueError:
+        clock = ""
+    return f"{day:%a} {day.day} {day:%b}" + (f", {clock}" if clock else "")
+
+
+def this_week():
+    """The current NFL week's games that have a line, ready for the form."""
+    games = []
+    for g in _upcoming.get("games", []):
+        if g.get("spread") is None or g.get("total") is None or g.get("favorite") is None:
+            continue
+        games.append({**g, "kickoff": _kickoff(g),
+                      "qb_flag": any(g["injuries"][s]["qb"] for s in ("home", "away"))})
+    return games
+
+
+def injury_report(home, away):
+    """The injury note for this matchup if it is on this week's schedule, else None."""
+    for g in _upcoming.get("games", []):
+        if g["home"] == home and g["away"] == away:
+            return g["injuries"]
+    return None

@@ -3,6 +3,7 @@
  * dropped: /services and result.html (no route rendered it) · jQuery and validation.js (loaded or written, never used) · onclick=showAgeConfirmation and #promoLink (now data-age-gate on every Free pick link)
  * reworded: every heading, per the copy pass (unslop) and 54, 58, 67 · departs from Midnight at the user's request: rounded corners and pill controls, a grain texture, the photo in its own colours · axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the page has one photograph, so the inputs and the pick carry the rest in type */
+/* Hallmark · waive 39b · each game card is one button that posts its whole game · the card is the target: teams, kickoff and line in one tap */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -148,6 +149,19 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); }
 .form-foot p { color: var(--color-muted); font-size: var(--text-sm); }
 
+/* ---------- This week's games ---------- */
+
+.games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
+.game { height: 100%; }
+.game__button { display: grid; align-content: start; gap: var(--space-xs); width: 100%; height: 100%; min-height: 148px; padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: linear-gradient(165deg, var(--color-paper-3), var(--color-paper-2) 60%); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.game__button:hover { border-color: var(--color-accent-2); transform: translateY(-2px); }
+.game__button:active { transform: translateY(0); }
+.game__button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.game__teams { font-size: var(--text-xl); font-weight: 400; font-stretch: 112%; letter-spacing: -0.01em; }
+.game__at { font-size: var(--text-sm); color: var(--color-muted); font-stretch: 100%; }
+.game__when, .game__line { font-size: var(--text-sm); color: var(--color-ink-2); }
+.game__flag { justify-self: start; margin-top: var(--space-xs); padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--color-accent-2); color: var(--color-accent-2); font-size: var(--text-sm); }
+
 /* ---------- The pick (result) ---------- */
 
 .pick { padding-block: var(--space-3xl) var(--section-gap-s); }
@@ -168,6 +182,15 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .chance__bar.is-pick { background: var(--color-accent-2); }
 .chance__legend { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--color-muted); }
 .pick__actions { margin-top: var(--space-2xl); }
+.heads-up { padding: var(--space-md) var(--space-lg); border-radius: var(--radius-input); border-left: 3px solid var(--color-accent-2); background: var(--color-paper-2); color: var(--color-ink-2); max-width: 52ch; }
+.heads-up strong { color: var(--color-ink); font-weight: 600; }
+.report { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--gap-columns); padding: var(--space-md) var(--space-lg) var(--space-lg); }
+.report__title, .report__note { grid-column: 1 / -1; }
+.report__title { font-size: var(--text-lg); font-weight: 500; }
+.report__team { display: grid; align-content: start; gap: var(--space-xs); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.report__code { color: var(--color-accent-2); font-weight: 500; }
+.report__team ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-2xs); color: var(--color-ink); }
+.report__empty, .report__note { font-size: var(--text-sm); color: var(--color-muted); }
 @keyframes grow { from { transform: scaleX(0.04); } }
 
 /* ---------- Age dialog ---------- */
@@ -218,12 +241,12 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   .form-card { padding: var(--space-lg); }
   .nav-links { gap: var(--space-md); }
   .nav-links .hide-s { display: none; }
-  .behind__grid { grid-template-columns: minmax(0, 1fr); }
+  .behind__grid, .report { grid-template-columns: minmax(0, 1fr); }
   .pick__actions .btn, .poster .actions .btn { flex: 1 1 auto; }
   .odds { padding: var(--space-lg); }
   .age-dialog__body { padding: var(--space-2xl) var(--space-lg) var(--space-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .settle, .age-dialog[open], .chance { animation: none; }
-  .btn:active { transform: none; }
+  .btn:active, .game__button:hover, .game__button:active { transform: none; }
 }

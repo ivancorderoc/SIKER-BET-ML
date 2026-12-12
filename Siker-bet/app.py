@@ -18,7 +18,8 @@ TEAMS = {
 
 def promo_page(error=None, values=None, status=200):
     return render_template("promo.html", teams=TEAMS, error=error, values=values or {},
-                           as_of=serving.STATE_AS_OF), status
+                           as_of=serving.STATE_AS_OF, games=serving.this_week(),
+                           games_updated=serving.UPCOMING_UPDATED), status
 
 
 @app.route("/")
@@ -51,6 +52,7 @@ def predict():
         "p_home": round(100 * p_home), "p_away": 100 - round(100 * p_home),
         "favorite": TEAMS.get(favorite, "No favorite"), "spread": spread,
         "details": details, "as_of": serving.STATE_AS_OF,
+        "injuries": serving.injury_report(home, away), "injuries_updated": serving.UPCOMING_UPDATED,
     }
     if home_wins:
         return render_template("result-1.html", prediction="Home", **context)

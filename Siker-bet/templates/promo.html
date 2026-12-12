@@ -7,14 +7,44 @@
 <section class="banner" aria-labelledby="promoTitle">
     <div class="container">
         <h1 id="promoTitle">This one’s on the house</h1>
-        <p class="lead">Enter the betting line, pick the teams, and the model calls home or away.</p>
+        <p class="lead">{% if games %}Pick one of this week’s games, or enter any matchup yourself.{% else %}Enter the betting line, pick the teams, and the model calls home or away.{% endif %}</p>
     </div>
 </section>
 
-<section class="section--tight">
+{% if games %}
+<section class="section--tight" aria-labelledby="weekTitle">
+    <div class="container">
+        <div class="head-block">
+            <h2 id="weekTitle">This week’s games</h2>
+            <p class="lead">Lines and injury reports from nflverse, updated {{ games_updated }}.</p>
+        </div>
+        <ul class="games">
+            {% for g in games %}
+            <li>
+                <form class="game" action="{{ url_for('predict') }}" method="post">
+                    <input type="hidden" name="Spread_favorite" value="{{ g.spread }}">
+                    <input type="hidden" name="over_under_line" value="{{ g.total }}">
+                    <input type="hidden" name="team_home_encoded" value="{{ g.home }}">
+                    <input type="hidden" name="team_away_encoded" value="{{ g.away }}">
+                    <input type="hidden" name="team_favorite_id_encoded" value="{{ g.favorite }}">
+                    <button type="submit" class="game__button">
+                        <span class="game__teams">{{ g.away }} <span class="game__at">at</span> {{ g.home }}</span>
+                        <span class="game__when">{{ g.kickoff }}</span>
+                        <span class="game__line">{% if g.favorite == 'PICK' %}Pick’em{% else %}{{ g.favorite }} {{ '%.1f'|format(g.spread)|replace('-', '−')|replace('.0', '') }}{% endif %}, total {{ '%.1f'|format(g.total)|replace('.0', '') }}</span>
+                        {% if g.qb_flag %}<span class="game__flag">QB change</span>{% endif %}
+                    </button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+
+<section class="section--tight" aria-labelledby="anyTitle">
     <div class="container tool">
         <div class="tool__aside">
-            <h2 class="visually-hidden">About this pick</h2>
+            <h2 id="anyTitle">{% if games %}Or enter any game{% else %}Enter a game{% endif %}</h2>
             <p>The model reads the line you enter and how strong each team has been lately.</p>
             <p class="meta">Team ratings as of {{ as_of }}.</p>
             <p class="meta">Over-18s only. A pick is never a guarantee.</p>

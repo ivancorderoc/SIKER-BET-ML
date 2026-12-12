@@ -9,6 +9,9 @@
             </p>
             <h1 class="pick__call" id="pickCall">{{ winner }}</h1>
             <p class="lead">Our pick {{ 'at home' if home_wins else 'on the road' }}.</p>
+            {% if injuries %}{% for side, code in (('away', away_code), ('home', home_code)) %}{% if injuries[side].qb %}
+            <p class="heads-up"><strong>{{ code }}:</strong> {{ injuries[side].qb.rstrip('.') }}. The betting line already reflects it.</p>
+            {% endif %}{% endfor %}{% endif %}
         </div>
 
         <div class="odds" aria-label="Win chances">
@@ -41,6 +44,26 @@
                 <div><dt>Elo gap with home edge</dt><dd>{{ '%+d' % details.elo_diff|round|int }}</dd></div>
                 <div><dt>Elo alone says {{ home_code }} wins</dt><dd>{{ (100 * details.elo_prob)|round|int }} %</dd></div>
             </dl>
+            {% if injuries %}
+            <div class="report">
+                <h3 class="report__title">Injury report</h3>
+                {% for side, code in (('away', away_code), ('home', home_code)) %}
+                {% set r = injuries[side] %}
+                <div class="report__team">
+                    <p class="report__code">{{ code }}</p>
+                    {% if not r.report_out %}<p class="report__empty">No report yet this week. Teams file them Wednesday to Friday.</p>
+                    {% elif not r.qb and not r.starters %}<p class="report__empty">No starters listed.</p>
+                    {% else %}
+                    <ul>
+                        {% if r.qb %}<li>{{ r.qb }}</li>{% endif %}
+                        {% for p in r.starters %}<li>{{ p.name }}, {{ p.position }}: {{ p.status|lower }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <p class="report__note">Starters are players on 60 % or more of snaps over their last four games. Updated {{ injuries_updated }}. The model does not use injuries: the line already prices them in.</p>
+            </div>
+            {% endif %}
             <p class="behind__note">A logistic regression reads the line, the total, the implied points and the Elo gap. Elo ratings as of {{ as_of }}. Tested on 2020–2026 games, it picked the winner 66.7 % of the time, the same as betting on the favorite. Treat it as one input among others, never as a guarantee.</p>
         </details>
     </div>
