@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sikerbet"
+version = "2.1.0"
+description = "NFL winner picks from the betting line and Elo ratings"
+requires-python = ">=3.11"
+# Runtime pins live in requirements.txt (app) and requirements-train.txt (training)
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

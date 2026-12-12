@@ -163,3 +163,6 @@ Siker-bet/fly.toml
 
 # Hallmark working files
 .hallmark/
+
+# Training output before promotion
+/models/candidate/

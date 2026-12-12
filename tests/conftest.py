@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "app"))
 
 import app as siker  # noqa: E402
 
@@ -12,6 +13,11 @@ import app as siker  # noqa: E402
 def client():
     siker.app.config.update(TESTING=True)
     return siker.app.test_client()
+
+
+@pytest.fixture
+def release():
+    return siker.release
 
 
 @pytest.fixture
