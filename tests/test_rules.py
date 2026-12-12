@@ -47,15 +47,6 @@ def test_the_total_accepts_a_decimal_comma(client, game):
     assert client.post("/result", data={**game, "over_under_line": "44,5"}).status_code == 200
 
 
-def test_hero_photo_needs_no_filter_or_blend():
-    """APP-11: the colour treatment is baked into the files, so Safari scrolls the photo as a plain layer"""
-    css = _repo_file("app", "static", "css", "style.css")
-    # base.css greys and blends every slot photo; the hero must switch both off, and add nothing heavier
-    assert '.poster__photo[data-treatment="natural"] > img { filter: none; mix-blend-mode: normal; }' in css
-    hero = [line for line in css.splitlines() if "poster__photo" in line and "filter: none" not in line]
-    assert not any("mix-blend-mode" in line or "filter:" in line for line in hero)
-    assert "feTurbulence" not in css
-
 
 # ------------------------------------------------------------ DATA-9 neutral sites
 

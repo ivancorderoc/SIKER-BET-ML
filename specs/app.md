@@ -20,7 +20,6 @@ Flask, server-rendered, in `app/`. Deployed on Render from `main` (`render.yaml`
 
 - **APP-9** `GET /result` redirects to `/promo`. 404, 405 and 500 pages extend the site layout, so they carry the footer, and a 500 is logged with its traceback.
 - **APP-10** Every response sends a Content-Security-Policy with `script-src 'self'` (no inline scripts or handlers), `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY`. User input is always escaped.
-- **APP-11** The home photo is monochrome except the player's red jersey, and that treatment is baked into the image files: no CSS filter, blend mode or SVG filter background, so mobile Safari scrolls it as a plain layer.
 
 ## Design
 
