@@ -56,13 +56,13 @@
             <fieldset class="fieldset">
                 <legend>The betting line</legend>
                 <div class="field">
-                    <label for="Spread_favorite">Point spread (favorite)</label>
-                    <input type="number" name="Spread_favorite" id="Spread_favorite" required min="-30" max="0" step="0.5" inputmode="decimal" aria-describedby="spreadHint" value="{{ values.get('Spread_favorite', '') }}" placeholder="−3.5">
-                    <span class="hint" id="spreadHint">−30 to 0. Nine in ten NFL lines since 2015 sit between −1 and −10.</span>
+                    <label for="Spread_favorite">Points the favorite gives</label>
+                    <input type="text" name="Spread_favorite" id="Spread_favorite" required inputmode="decimal" autocomplete="off" aria-describedby="spreadHint" value="{{ values.get('Spread_favorite', '') }}" placeholder="3.5">
+                    <span class="hint" id="spreadHint">No minus needed: 3.5 for a favorite at −3.5. Nine in ten NFL lines since 2015 give 1 to 10 points; 0 only for pick’em.</span>
                 </div>
                 <div class="field">
                     <label for="over_under_line">Over/under line</label>
-                    <input type="number" name="over_under_line" id="over_under_line" required min="25" max="70" step="0.5" inputmode="decimal" aria-describedby="ouHint" value="{{ values.get('over_under_line', '') }}" placeholder="44.5">
+                    <input type="text" name="over_under_line" id="over_under_line" required inputmode="decimal" autocomplete="off" aria-describedby="ouHint" value="{{ values.get('over_under_line', '') }}" placeholder="44.5">
                     <span class="hint" id="ouHint">25 to 70</span>
                 </div>
             </fieldset>

@@ -26,7 +26,34 @@ def test_pickem_needs_a_zero_spread_and_zero_needs_pickem(client, game):
 def test_the_form_and_hints_show_the_real_range(client):
     """APP-4"""
     html = client.get("/promo").data.decode()
-    assert 'min="25" max="70"' in html and "25 to 70" in html
+    assert "25 to 70" in html and "No minus needed" in html
+    # plain text inputs on the decimal pad, no pattern: Safari can drop a decimal comma from a number input
+    # and compiles pattern with the stricter v-flag regex rules
+    assert 'id="Spread_favorite" required inputmode="decimal"' in html
+    assert 'type="number"' not in html and "pattern=" not in html
+
+
+@pytest.mark.parametrize("typed", ["3.5", "-3.5", "−3.5", "3,5", " 3.5 "])
+def test_the_spread_reads_the_same_with_or_without_a_minus(client, game, typed):
+    """APP-4: the iOS decimal pad has no minus key and, in Spanish, a comma for the decimal"""
+    import re
+    pick = lambda html: re.search(r'id="pickCall">([^<]+)', html).group(1)  # noqa: E731
+    reference = client.post("/result", data={**game, "Spread_favorite": "-3.5"}).data.decode()
+    response = client.post("/result", data={**game, "Spread_favorite": typed})
+    assert response.status_code == 200
+    assert pick(response.data.decode()) == pick(reference)
+
+
+def test_the_total_accepts_a_decimal_comma(client, game):
+    """APP-4"""
+    assert client.post("/result", data={**game, "over_under_line": "44,5"}).status_code == 200
+
+
+def test_hero_scrolls_as_a_plain_layer():
+    """APP-11"""
+    css = _repo_file("app", "static", "css", "style.css")
+    assert '.poster__photo[data-treatment="natural"] > img { filter: none; mix-blend-mode: normal; }' in css
+    assert "100svh" in css and "dvh" not in css and "feTurbulence" not in css
 
 
 # ------------------------------------------------------------ DATA-9 neutral sites
