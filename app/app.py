@@ -1,5 +1,6 @@
 """Siker-bet web app (specs/app.md). Run: gunicorn --chdir app app:app"""
 import logging
+import re
 
 from flask import Flask, redirect, render_template, render_template_string, request, url_for
 
@@ -51,9 +52,16 @@ def result_without_a_game():
     return redirect(url_for("promo"))
 
 
+NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?", re.ASCII)
+
+
 def number(text):
-    """'3,5', '−3.5' or '-3.5' -> float. A decimal comma and a typographic minus are accepted."""
-    return float(text.strip().replace(",", ".").replace("−", "-").replace("–", "-"))
+    """'3,5', '−3.5' or '-3.5' -> float. A decimal comma and a typographic minus are accepted;
+    anything else (1e1, 1_0, nan, inf, other digit scripts) is not a number here."""
+    cleaned = text.strip().replace(",", ".").replace("−", "-").replace("–", "-")
+    if not NUMBER.fullmatch(cleaned):
+        raise ValueError(text)
+    return float(cleaned)
 
 
 @app.route("/result", methods=["POST"])

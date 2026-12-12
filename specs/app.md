@@ -20,7 +20,7 @@ Flask, server-rendered, in `app/`. Deployed on Render from `main` (`render.yaml`
 
 - **APP-9** `GET /result` redirects to `/promo`. 404, 405 and 500 pages extend the site layout, so they carry the footer, and a 500 is logged with its traceback.
 - **APP-10** Every response sends a Content-Security-Policy with `script-src 'self'` (no inline scripts or handlers), `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY`. User input is always escaped.
-- **APP-11** The home photo carries its colour treatment in the image files and the hero's height uses `svh`, which does not change when Safari's toolbar hides: no CSS filter, blend mode or SVG filter background, so mobile Safari scrolls it as a plain layer.
+- **APP-11** On mobile Safari the home photo scrolls without stutter and keeps its look: the hero's height uses `svh` (stable when the toolbar hides) and the photo's figure is its own layer (`transform: translateZ(0); contain: paint`). The photo files, filter, blend and background grain stay as they are.
 
 ## Design
 

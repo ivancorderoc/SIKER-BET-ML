@@ -44,16 +44,26 @@ def test_the_spread_reads_the_same_with_or_without_a_minus(client, game, typed):
     assert pick(response.data.decode()) == pick(reference)
 
 
+@pytest.mark.parametrize("typed", ["1e1", "1_0", "nan", "inf", "٣.٥", "3,5,5", "--3.5"])
+def test_only_plain_numbers_are_numbers(client, game, typed):
+    """APP-4"""
+    response = client.post("/result", data={**game, "Spread_favorite": typed})
+    assert response.status_code == 400 and b"as numbers" in response.data
+
+
 def test_the_total_accepts_a_decimal_comma(client, game):
     """APP-4"""
     assert client.post("/result", data={**game, "over_under_line": "44,5"}).status_code == 200
 
 
-def test_hero_scrolls_as_a_plain_layer():
+def test_hero_scroll_fix_keeps_the_look():
     """APP-11"""
     css = _repo_file("app", "static", "css", "style.css")
-    assert '.poster__photo[data-treatment="natural"] > img { filter: none; mix-blend-mode: normal; }' in css
-    assert "100svh" in css and "dvh" not in css and "feTurbulence" not in css
+    assert "100svh" in css and "100dvh" not in css
+    assert ".poster__photo { transform: translateZ(0); contain: paint; }" in css
+    # the look stays: the CSS treatment on the photo and the SVG grain
+    assert 'filter: saturate(1.15) contrast(1.08); mix-blend-mode: lighten;' in css
+    assert "feTurbulence" in css
 
 
 # ------------------------------------------------------------ DATA-9 neutral sites
