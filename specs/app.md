@@ -10,7 +10,7 @@ Flask, server-rendered, in `app/`. Deployed on Render from `main` (`render.yaml`
 
 ## Validation
 
-- **APP-4** Home and away must differ; the favorite must be the home team, the away team or `PICK`; the favorite gives 0 to 30 points (typed with or without a minus, since the iOS decimal pad has none) and the total goes from 25 to 70, with a decimal point or comma; `PICK` requires a spread of 0 and a spread of 0 requires `PICK`. A failure returns 400 with the form, the user's values and a message.
+- **APP-4** Home and away must differ; the favorite must be the home team, the away team or `PICK`; the spread goes from −30 to 0 and the total from 25 to 70; `PICK` requires a spread of 0 and a spread of 0 requires `PICK`. A failure returns 400 with the form, the user's values and a message.
 - **APP-5** Missing or non-numeric fields return 400, never a 500.
 
 ## The pick
