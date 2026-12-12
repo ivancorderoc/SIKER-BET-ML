@@ -1,5 +1,5 @@
 /* Hallmark · shape: Poster landing, a working form, an answer card · genre: atmospheric · theme: Midnight (deal 3/3, seed nfl-game-winner-predictor-c147·1d824e00·2026-12-11·r0), palette: brand (black and green) · redesign: full
- * hero: Poster (/), Banner (/about, /promo) · nav: edge-aligned, wordmark and one action · footer: mast · imagery: photographs (the user's hero photo as webp, natural colour, kept for the red jersey) · signature: the pick as a title card, the winner's name over a split bar of both teams' chances
+ * hero: Poster (/), Banner (/about, /promo) · nav: edge-aligned, wordmark and one action · footer: mast · imagery: photographs (the user's hero photo as webp, monochrome except the red jersey, baked in) · signature: the pick as a title card, the winner's name over a split bar of both teams' chances
  * dropped: /services and result.html (no route rendered it) · jQuery and validation.js (loaded or written, never used) · onclick=showAgeConfirmation and #promoLink (now data-age-gate on every Free pick link)
  * reworded: every heading, per the copy pass (unslop) and 54, 58, 67 · departs from Midnight at the user's request: rounded corners and pill controls, a grain texture, the photo in its own colours · axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the page has one photograph, so the inputs and the pick carry the rest in type */
@@ -9,7 +9,7 @@
 
 /* ---------- Texture ---------- */
 
-body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+body { background-image: url("../images/grain.png"); } /* pre-rendered: an SVG turbulence filter is re-rasterised by Safari while scrolling */
 
 /* ---------- Chrome ---------- */
 
@@ -50,8 +50,9 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .poster__photo > img { width: 106%; object-position: 78% 30%; }
 .poster__photo[data-treatment="natural"] { background: var(--color-paper); }
 .poster__photo[data-treatment="natural"]::before { content: none; }
-/* lighten lets the photo's black fall back to the page, so only the player and the red jersey show */
-.poster__photo[data-treatment="natural"] > img { filter: saturate(1.15) contrast(1.08); mix-blend-mode: lighten; }
+/* The treatment is baked into the webp files: only the red jersey keeps its colour, the rest is dim grey
+   on the page colour. No filter or blend mode here, so Safari scrolls the photo as a plain layer. */
+.poster__photo[data-treatment="natural"] > img { filter: none; mix-blend-mode: normal; }
 .poster__photo[data-treatment="natural"]:has(> img) { outline: none; }
 .poster__photo::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, var(--color-paper) 0%, color-mix(in oklab, var(--color-paper) 70%, transparent) 42%, transparent 72%); pointer-events: none; }
 .poster .container { padding-block: var(--space-3xl); }

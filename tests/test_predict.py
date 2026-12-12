@@ -35,8 +35,8 @@ def test_favorite_flips_the_pick(client, game):
     ({"team_away_encoded": "BUF"}, "two different teams"),
     ({"team_favorite_id_encoded": "MIA"}, "The favorite has to be"),
     ({"Spread_favorite": "abc"}, "as numbers"),
-    ({"Spread_favorite": "-45"}, "from −30 to 0"),
-    ({"over_under_line": "80"}, "from −30 to 0"),
+    ({"Spread_favorite": "-45"}, "0 to 30 points"),
+    ({"over_under_line": "80"}, "from 25 to 70"),
     ({"team_home_encoded": "XXX"}, "Unknown team"),
 ])
 def test_bad_input_returns_the_form_with_an_error(client, game, change, message):

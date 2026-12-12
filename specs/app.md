@@ -10,7 +10,7 @@ Flask, server-rendered, in `app/`. Deployed on Render from `main` (`render.yaml`
 
 ## Validation
 
-- **APP-4** Home and away must differ; the favorite must be the home team, the away team or `PICK`; the spread goes from −30 to 0 and the total from 25 to 70; `PICK` requires a spread of 0 and a spread of 0 requires `PICK`. A failure returns 400 with the form, the user's values and a message.
+- **APP-4** Home and away must differ; the favorite must be the home team, the away team or `PICK`; the favorite gives 0 to 30 points (typed with or without a minus, since the iOS decimal pad has none) and the total goes from 25 to 70, with a decimal point or comma; `PICK` requires a spread of 0 and a spread of 0 requires `PICK`. A failure returns 400 with the form, the user's values and a message.
 - **APP-5** Missing or non-numeric fields return 400, never a 500.
 
 ## The pick
@@ -20,6 +20,7 @@ Flask, server-rendered, in `app/`. Deployed on Render from `main` (`render.yaml`
 
 - **APP-9** `GET /result` redirects to `/promo`. 404, 405 and 500 pages extend the site layout, so they carry the footer, and a 500 is logged with its traceback.
 - **APP-10** Every response sends a Content-Security-Policy with `script-src 'self'` (no inline scripts or handlers), `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options: DENY`. User input is always escaped.
+- **APP-11** The home photo is monochrome except the player's red jersey, and that treatment is baked into the image files: no CSS filter, blend mode or SVG filter background, so mobile Safari scrolls it as a plain layer.
 
 ## Design
 

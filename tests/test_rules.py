@@ -26,7 +26,35 @@ def test_pickem_needs_a_zero_spread_and_zero_needs_pickem(client, game):
 def test_the_form_and_hints_show_the_real_range(client):
     """APP-4"""
     html = client.get("/promo").data.decode()
-    assert 'min="25" max="70"' in html and "25 to 70" in html
+    assert "25 to 70" in html and "0 to 30, no minus needed" in html
+    # text inputs with the decimal pad: Safari's number input can drop a decimal comma
+    assert 'id="Spread_favorite" required inputmode="decimal"' in html and 'type="number"' not in html
+
+
+@pytest.mark.parametrize("typed", ["3.5", "-3.5", "−3.5", "3,5", " 3.5 "])
+def test_the_spread_reads_the_same_with_or_without_a_minus(client, game, typed):
+    """APP-4: the iOS decimal pad has no minus key and, in Spanish, a comma for the decimal"""
+    import re
+    reference = client.post("/result", data={**game, "Spread_favorite": "-3.5"}).data.decode()
+    response = client.post("/result", data={**game, "Spread_favorite": typed})
+    assert response.status_code == 200
+    chance = lambda html: re.search(r'id="pickCall">([^<]+)', html).group(1)  # noqa: E731
+    assert chance(response.data.decode()) == chance(reference)
+
+
+def test_the_total_accepts_a_decimal_comma(client, game):
+    """APP-4"""
+    assert client.post("/result", data={**game, "over_under_line": "44,5"}).status_code == 200
+
+
+def test_hero_photo_needs_no_filter_or_blend():
+    """APP-11: the colour treatment is baked into the files, so Safari scrolls the photo as a plain layer"""
+    css = _repo_file("app", "static", "css", "style.css")
+    # base.css greys and blends every slot photo; the hero must switch both off, and add nothing heavier
+    assert '.poster__photo[data-treatment="natural"] > img { filter: none; mix-blend-mode: normal; }' in css
+    hero = [line for line in css.splitlines() if "poster__photo" in line and "filter: none" not in line]
+    assert not any("mix-blend-mode" in line or "filter:" in line for line in hero)
+    assert "feTurbulence" not in css
 
 
 # ------------------------------------------------------------ DATA-9 neutral sites

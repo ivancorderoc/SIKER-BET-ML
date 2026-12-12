@@ -51,15 +51,21 @@ def result_without_a_game():
     return redirect(url_for("promo"))
 
 
-@app.route("/result", methods=["POST"])
+def number(text):
+    """'3,5', '−3.5' or '-3.5' -> float. A decimal comma and a typographic minus are accepted."""
+    return float(text.strip().replace(",", ".").replace("−", "-").replace("–", "-"))
+
+
+@app.post("/result")
 def predict():
     form = request.form
     home, away = form.get("team_home_encoded", ""), form.get("team_away_encoded", "")
     favorite = form.get("team_favorite_id_encoded", "")
     neutral = form.get("neutral") == "1"
     try:
-        spread = float(form.get("Spread_favorite", ""))
-        total = float(form.get("over_under_line", ""))
+        # APP-4: the favorite's points, typed with or without a minus (iOS's decimal pad has none)
+        spread = -abs(number(form.get("Spread_favorite", "")))
+        total = number(form.get("over_under_line", ""))
     except ValueError:
         return promo_page("Enter the point spread and the over/under line as numbers.", form, 400)
     try:

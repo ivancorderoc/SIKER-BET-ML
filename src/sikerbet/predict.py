@@ -74,7 +74,7 @@ class Release:
             raise ValueError("The favorite has to be the home team, the away team or pick’em.")
         spread, total = float(spread), float(total)
         if not (SPREAD_RANGE[0] <= spread <= SPREAD_RANGE[1] and TOTAL_RANGE[0] <= total <= TOTAL_RANGE[1]):
-            raise ValueError("The spread goes from −30 to 0 and the over/under line from 25 to 70.")
+            raise ValueError("The favorite gives 0 to 30 points and the over/under line goes from 25 to 70.")
         if favorite == "PICK" and spread != 0:
             raise ValueError("A pick’em game has no spread: enter 0, or choose the favorite.")
         if favorite != "PICK" and spread == 0:
