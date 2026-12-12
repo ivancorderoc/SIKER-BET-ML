@@ -45,11 +45,11 @@
             <summary>The technical bits</summary>
             <dl class="behind__grid">
                 <div><dt>Point spread</dt><dd>The favorite’s line, from −30 to 0</dd></div>
-                <div><dt>Over/under line</dt><dd>The bookmakers’ total, from 30 to 64</dd></div>
+                <div><dt>Over/under line</dt><dd>The bookmakers’ total, from 25 to 70</dd></div>
                 <div><dt>Implied points</dt><dd>Each team’s expected score, from the spread and the total</dd></div>
                 <div><dt>Elo rating</dt><dd>A running strength score for each team, updated after every game since 1999</dd></div>
             </dl>
-            <p class="behind__note">A logistic regression trained on NFL games from 2002 to 2026 reads these and returns the home team’s chance to win. <a class="text-link" href="/about">More on the model</a></p>
+            <p class="behind__note">A {{ model.name }} trained on NFL games from {{ model.train_from }} to {{ model.trained_until[:4] }} reads these and returns the home team’s chance to win. <a class="text-link" href="/about">More on the model</a></p>
         </details>
     </div>
 </section>

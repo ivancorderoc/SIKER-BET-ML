@@ -4,9 +4,15 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --chdir app app:app --bind 0.0.0.0:$PORT
+    # pyproject.toml and uv.lock sit at the repo root; Render detects uv.lock.
+    # --no-dev installs the app's runtime only (no training stack).
+    buildCommand: uv sync --locked --no-dev
+    startCommand: .venv/bin/gunicorn --chdir app app:app --bind 0.0.0.0:$PORT
     healthCheckPath: /
+    # OPS-4: deploy a commit only after its GitHub checks pass
+    autoDeployTrigger: checksPass
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: UV_VERSION
+        value: 0.11.32

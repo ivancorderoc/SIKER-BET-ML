@@ -32,14 +32,56 @@ FEATURES = [
 ]
 
 
+REQUIRED_COLUMNS = ["game_id", "season", "game_type", "week", "gameday", "gametime", "home_team", "away_team",
+                    "home_score", "away_score", "location", "spread_line", "total_line", "roof", "temp", "wind",
+                    "home_rest", "away_rest", "div_game", "home_qb_id", "away_qb_id", "home_qb_name", "away_qb_name"]
+
+
+def validate_games(games, previous_rows=0):
+    """DATA-8: refuse a download that is malformed, shrunk or missing lines. `games` is a Polars frame."""
+    import polars as pl
+
+    problems = []
+    missing = [c for c in REQUIRED_COLUMNS if c not in games.columns]
+    if missing:
+        problems.append(f"missing columns {missing}")
+    else:
+        if games.height < previous_rows:
+            problems.append(f"{games.height} games, fewer than the {previous_rows} in the snapshot")
+        if games["game_id"].n_unique() != games.height:
+            problems.append("duplicate game_id")
+        played = games.filter(pl.col("home_score").is_not_null() & (pl.col("season") >= 2002))
+        no_line = played.filter(pl.col("spread_line").is_null() | pl.col("total_line").is_null()).height
+        if no_line:
+            problems.append(f"{no_line} played games since 2002 without a spread or total")
+        if played.filter(pl.col("spread_line").abs() > 30).height:
+            problems.append("a spread beyond 30 points")
+        if played.filter((pl.col("total_line") < 25) | (pl.col("total_line") > 70)).height:
+            problems.append("a total outside 25-70")
+        latest = played.filter(pl.col("season") == played["season"].max())
+        teams = set(latest["home_team"].replace(TEAM_MAP).to_list()) | set(latest["away_team"].replace(TEAM_MAP).to_list())
+        if len(teams) != 32:
+            problems.append(f"{len(teams)} teams in the latest season")
+    if problems:
+        raise ValueError("nflverse download rejected: " + "; ".join(problems))
+    return games
+
+
 def fetch_games(snapshot=None):
-    """Download every game (1999 to today) from nflverse with nflreadpy.
-    With `snapshot`, also save it as CSV so a run can be repeated on the same data."""
+    """Download every game (1999 to today) from nflverse with nflreadpy and validate it (DATA-8).
+    With `snapshot`, replace that CSV only once the download has passed."""
+    import os
+
     import nflreadpy as nfl
+    import polars as pl
 
     games = nfl.load_schedules()
+    previous = pl.read_csv(snapshot, infer_schema_length=10000).height if snapshot and os.path.exists(snapshot) else 0
+    validate_games(games, previous)
     if snapshot is not None:
-        games.write_csv(snapshot)
+        tmp = f"{snapshot}.tmp"
+        games.write_csv(tmp)
+        os.replace(tmp, snapshot)
     return games
 
 

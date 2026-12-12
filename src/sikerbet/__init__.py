@@ -10,8 +10,8 @@ Modules
     predict    the app's entry point: load a release, predict a game
     teams      team codes and names
 """
-from pathlib import Path
 import os
+from pathlib import Path
 
 REPO = Path(os.environ.get("SIKERBET_HOME", Path(__file__).resolve().parents[2]))
 DATA_DIR = REPO / "data"

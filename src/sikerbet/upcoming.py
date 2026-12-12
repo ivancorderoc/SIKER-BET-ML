@@ -8,7 +8,6 @@ Wednesday to Friday), so run this a few times a week, not only after the retrain
 import argparse
 import json
 from datetime import date, datetime
-from pathlib import Path
 
 import pandas as pd
 
@@ -63,7 +62,7 @@ def build(today=None):
         out.append({
             "game_id": g.game_id, "week": int(g.week), "gameday": g.gameday.strftime("%Y-%m-%d"),
             "weekday": g.weekday, "gametime_et": g.gametime,
-            "home": g.home_team, "away": g.away_team,
+            "home": g.home_team, "away": g.away_team, "neutral": g.location == "Neutral",
             "favorite": favorite, "spread": None if spread is None else -abs(float(spread)),
             "total": None if pd.isna(g.total_line) else float(g.total_line),
             "injuries": {

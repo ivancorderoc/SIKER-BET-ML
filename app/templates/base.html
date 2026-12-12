@@ -39,13 +39,13 @@
                     <li><a href="https://github.com/ivancorderoc">GitHub</a></li>
                     <li><a href="https://www.linkedin.com/in/ivancorderoc/">LinkedIn</a></li>
                 </ul>
-                <p class="legal">Over-18s only. A pick is never a guarantee.</p>
+                <p class="legal">Over-18s only. A pick is never a guarantee. Gambling problems? <a class="text-link" href="https://www.jugarbien.es">jugarbien.es</a>. Not affiliated with the NFL or its teams.</p>
             </div>
         </div>
     </footer>
 
     <dialog id="ageConfirmationDialog" class="age-dialog" aria-labelledby="ageTitle">
-        <button type="button" class="age-dialog__close" aria-label="Close" onclick="closeAgeConfirmation()">
+        <button type="button" class="age-dialog__close" aria-label="Close" data-age="close">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
         <div class="age-dialog__body" id="ageAsk">
@@ -53,16 +53,16 @@
             <h2 id="ageTitle">Are you 18 or older?</h2>
             <p>The picks are about betting, so they’re for adults only.</p>
             <div class="age-dialog__actions">
-                <button type="button" class="btn btn--primary" onclick="confirmAge()">Yes, I’m 18 or older</button>
-                <button type="button" class="btn" onclick="cancelAgeConfirmation()">No</button>
+                <button type="button" class="btn btn--primary" data-age="yes">Yes, I’m 18 or older</button>
+                <button type="button" class="btn" data-age="no">No</button>
             </div>
         </div>
         <div class="age-dialog__body" id="ageRefusal" hidden>
             <p class="age-dialog__badge" aria-hidden="true">18+</p>
             <h2>Come back when you’re 18</h2>
-            <p>The picks will still be here.</p>
+            <p>The picks will still be here. If gambling is a problem for you or someone close, <a class="text-link" href="https://www.jugarbien.es">jugarbien.es</a> can help.</p>
             <div class="age-dialog__actions">
-                <button type="button" class="btn" onclick="closeAgeConfirmation()">Back to the site</button>
+                <button type="button" class="btn" data-age="close">Back to the site</button>
             </div>
         </div>
     </dialog>

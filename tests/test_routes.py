@@ -77,4 +77,4 @@ def test_ci_runs_the_whole_suite():
     """OPS-1"""
     from pathlib import Path
     wf = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "tests.yml").read_text()
-    assert "pytest" in wf and "push:" in wf and "pull_request" in wf and "requirements-train.txt" in wf
+    assert "pytest" in wf and "push:" in wf and "pull_request" in wf and "uv sync --locked" in wf and "ruff check" in wf

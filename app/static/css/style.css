@@ -1,5 +1,5 @@
 /* Hallmark · shape: Poster landing, a working form, an answer card · genre: atmospheric · theme: Midnight (deal 3/3, seed nfl-game-winner-predictor-c147·1d824e00·2026-12-11·r0), palette: brand (black and green) · redesign: full
- * hero: Poster (/), Banner (/about, /promo) · nav: edge-aligned, wordmark and one action · footer: mast · imagery: photographs (the user's home.jpg, natural colour, kept for the red jersey) · signature: the pick as a title card, the winner's name over a split bar of both teams' chances
+ * hero: Poster (/), Banner (/about, /promo) · nav: edge-aligned, wordmark and one action · footer: mast · imagery: photographs (the user's hero photo as webp, natural colour, kept for the red jersey) · signature: the pick as a title card, the winner's name over a split bar of both teams' chances
  * dropped: /services and result.html (no route rendered it) · jQuery and validation.js (loaded or written, never used) · onclick=showAgeConfirmation and #promoLink (now data-age-gate on every Free pick link)
  * reworded: every heading, per the copy pass (unslop) and 54, 58, 67 · departs from Midnight at the user's request: rounded corners and pill controls, a grain texture, the photo in its own colours · axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the page has one photograph, so the inputs and the pick carry the rest in type */
@@ -69,12 +69,6 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .head-block { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); max-width: 864px; }
 .head-block .lead { color: var(--color-ink-2); }
 
-/* Rows: the model's eight inputs */
-.rows { margin: 0; padding: 0; list-style: none; border-top: var(--rule-hair) solid var(--color-rule); }
-.rows li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: baseline; padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.rows h3 { font-weight: 300; font-stretch: 125%; }
-.rows p { color: var(--color-ink-2); }
-.rows .range { color: var(--color-muted); font-size: var(--text-sm); }
 
 /* Steps */
 .steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: 0; padding: 0; list-style: none; }
@@ -228,7 +222,6 @@ body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
   .split, .tool, .close, .statement--split { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .tool__aside { position: static; }
   .close .actions { justify-content: flex-start; }
-  .rows li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
   .pick__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .steps { grid-template-columns: minmax(0, 1fr); }
   .steps li { min-height: 0; }

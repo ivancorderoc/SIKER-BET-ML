@@ -13,31 +13,32 @@ Split
 """
 import argparse
 import json
+import os
+import shutil
 import time
 import warnings
-from pathlib import Path
-
-import shutil
 
 import joblib
-import optuna
 import numpy as np
+import optuna
 import pandas as pd
+from scipy.stats import loguniform, randint, uniform
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, brier_score_loss, log_loss, roc_auc_score
 from sklearn.model_selection import ParameterSampler
 from sklearn.preprocessing import LabelEncoder
-from scipy.stats import loguniform, randint, uniform
 
 from . import GAMES_CSV, MODELS_DIR
 from . import features as F
-from .pipeline import PregameFeatures, build, make_estimator  # noqa: F401  (make_estimator is used by experiments)
+from .pipeline import build
 
 warnings.filterwarnings("ignore")
 OUT = MODELS_DIR / "candidate"
 RELEASE_FILES = ("model.joblib", "team_state.json", "report.json", "report.txt")
 MIN_ACCURACY = 0.64           # MODEL-6
 MAX_GAP_TO_FAVORITE = 0.01    # MODEL-6
+MAX_SLOPE_GAP = 0.15          # MODEL-9
+MAX_LOG_LOSS_REGRESSION = 0.002  # MODEL-10
 RNG = 42
 TRAIN_FROM, TEST_FROM = 2002, 2020
 CV_SEASONS = [2016, 2017, 2018, 2019]
@@ -53,6 +54,51 @@ def metrics(y, p):
 
 def fmt(m):
     return f"acc {m['accuracy']:.3f} · logloss {m['log_loss']:.4f} · brier {m['brier']:.4f} · auc {m['auc']:.3f}"
+
+
+def calibration(y, p, bins=10):
+    """MODEL-9: reliability on equal-count bins, and the slope/intercept of a logistic fit of y on logit(p)."""
+    y, p = np.asarray(y, float), np.clip(np.asarray(p, float), 1e-6, 1 - 1e-6)
+    order = np.argsort(p)
+    table = []
+    for chunk in np.array_split(order, bins):
+        table.append({"p_mean": float(p[chunk].mean()), "y_rate": float(y[chunk].mean()), "n": int(len(chunk))})
+    ece = sum(abs(t["p_mean"] - t["y_rate"]) * t["n"] for t in table) / len(y)
+    logit = np.log(p / (1 - p)).reshape(-1, 1)
+    fit = LogisticRegression(C=1e6).fit(logit, y)
+    return {"slope": float(fit.coef_[0][0]), "intercept": float(fit.intercept_[0]), "ece": float(ece), "bins": table}
+
+
+def release_gates(report, probe_p, current=None):
+    """MODEL-6, MODEL-7, MODEL-9, MODEL-10. `current` is the deployed release's report, if any."""
+    kind = report["final_kind"]
+    test = report["test"][kind]
+    fav = report["baselines"]["betting favorite"]["accuracy"]
+    gates = {
+        "accuracy_at_least_min": test["accuracy"] >= MIN_ACCURACY,
+        "within_gap_of_favorite": test["accuracy"] >= fav - MAX_GAP_TO_FAVORITE,
+        "probabilities_inside_0_1": bool(((probe_p > 0) & (probe_p < 1)).all()),
+        "monotonic_in_spread": bool((np.diff(probe_p) >= -1e-9).all()),
+        "calibrated": abs(report["calibration"]["slope"] - 1) < MAX_SLOPE_GAP,
+    }
+    if current is not None:
+        gates["data_not_older_than_release"] = report["split"]["data_until"] >= current["split"]["data_until"]
+        cur = current["test"][current.get("final_kind", "logreg")]["log_loss"]
+        gates["log_loss_not_worse"] = test["log_loss"] <= cur + MAX_LOG_LOSS_REGRESSION
+    return {k: bool(v) for k, v in gates.items()}
+
+
+def promote(src, dst, files=None):
+    """MODEL-11: copy every release file to a staging folder, then swap each in with an atomic rename."""
+    files = files or RELEASE_FILES
+    staging = dst / ".staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir()
+    for f in files:
+        shutil.copy2(src / f, staging / f)  # fails here, before dst is touched, if a file is missing
+    for f in files:
+        os.replace(staging / f, dst / f)
+    staging.rmdir()
 
 
 # ---------------------------------------------------------------- models
@@ -225,7 +271,7 @@ def main():
     from catboost import CatBoostClassifier
     for name, feats in (("with total_points (leak)", old_feats + ["total_points"]), ("without total_points", old_feats)):
         o_tr, o_te = old[old.season < TEST_FROM], old[old.season >= TEST_FROM]
-        m = CatBoostClassifier(random_seed=RNG, verbose=0, thread_count=2).fit(o_tr[feats], o_tr.home_win)
+        m = CatBoostClassifier(random_seed=RNG, verbose=0, thread_count=2, allow_writing_files=False).fit(o_tr[feats], o_tr.home_win)
         r = metrics(o_te.home_win, m.predict_proba(o_te[feats])[:, 1])
         report["old_recipe"][name] = r
         log(f"  {name:24s} {fmt(r)}")
@@ -292,31 +338,15 @@ def main():
         report["by_season"][int(s)] = {"model": a, "favorite": f, "games": len(x)}
         log(f"    {s}  model {a:.3f} · favorite {f:.3f} · {len(x)} games")
 
-    # 6. Synthetic data
-    log(f"\n## Synthetic data (best model, {chosen}, test seasons)")
-    # chosen by CV, never by the test score
-    kind = min(("logreg", "lgbm", "catboost"), key=lambda k: best[k]["logloss"])
+    # 6. The shipped family is logistic regression (MODEL-3): the app installs scikit-learn only.
+    # LightGBM and CatBoost stay in the report as comparisons.
+    kind = "logreg"
     params = best[kind]["params"]
-    pre = PregameFeatures(tuple(feats))
-    Xtr, Xte = pre.transform(train), pre.transform(test)
-    med = Xtr.median()
-    Xfill = Xtr.fillna(med)
-    rng = np.random.default_rng(RNG)
-    variants = {"real data only": (Xtr, train.home_win)}
-    from imblearn.over_sampling import SMOTE
-    Xs, ys = SMOTE(random_state=RNG).fit_resample(Xfill, train.home_win)
-    variants["SMOTE to 50/50"] = (Xs, ys)
-    jitter = Xfill + rng.normal(0, 1, Xfill.shape) * Xfill.std().values * 0.15
-    variants["real + jittered copy"] = (pd.concat([Xtr, jitter]), pd.concat([train.home_win, train.home_win]))
-    shuffled = Xfill.apply(lambda c: rng.permutation(c.values))
-    variants["real + column-shuffled rows"] = (pd.concat([Xtr, shuffled]),
-                                               pd.concat([train.home_win, pd.Series(rng.permutation(train.home_win.values))]))
-    report["synthetic"] = {"model": kind}
-    for name, (X, y) in variants.items():
-        m = make_estimator(kind, params).fit(X, y)
-        r = metrics(test.home_win, m.predict_proba(Xte)[:, 1])
-        report["synthetic"][name] = r
-        log(f"  {name:28s} {fmt(r)}")
+    report["final_kind"] = kind
+    report["best_cv_kind"] = min(("logreg", "lgbm", "catboost"), key=lambda k: best[k]["logloss"])
+    report["calibration"] = calibration(test.home_win.values, preds[kind])
+    c = report["calibration"]
+    log(f"\n## Calibration (test, {kind}): slope {c['slope']:.2f} · intercept {c['intercept']:+.2f} · ECE {c['ece']:.3f}")
 
     # 7. Final model: refit on every season 2002 to date
     log(f"\n## Final model: {kind}, refit on {TRAIN_FROM}-{int(d.season.max())}")
@@ -332,22 +362,19 @@ def main():
     imp = (imp / imp.sum()).sort_values(ascending=False)
     report["importance"] = imp.round(4).to_dict()
     log("  importance: " + ", ".join(f"{k} {v:.2f}" for k, v in imp.head(8).items()))
-    # Release gates (MODEL-6, MODEL-7)
+    # Release gates (MODEL-6, 7, 9, 10)
     acc, fav = report["test"][kind]["accuracy"], report["baselines"]["betting favorite"]["accuracy"]
     probe = pd.DataFrame({"spread_home": np.arange(-14, 15, 1.0), "total_line": 45.0,
                           "elo_home": 1500.0, "elo_away": 1500.0, "neutral": 0})
-    p = final.predict_proba(probe)[:, 1]
-    gates = {
-        "accuracy_at_least_min": bool(acc >= MIN_ACCURACY),
-        "within_gap_of_favorite": bool(acc >= fav - MAX_GAP_TO_FAVORITE),
-        "probabilities_inside_0_1": bool(((p > 0) & (p < 1)).all()),
-        "monotonic_in_spread": bool((np.diff(p) >= -1e-9).all()),
-    }
+    current_report = MODELS_DIR / "report.json"
+    current = json.loads(current_report.read_text()) if current_report.exists() else None
+    gates = release_gates(report, final.predict_proba(probe)[:, 1], current)
     report["gates"] = {**gates, "passed": all(gates.values()), "test_accuracy": acc, "favorite_accuracy": fav}
     log(f"\n## Release gates: {'pass' if all(gates.values()) else 'FAIL'} " + ", ".join(f"{k} {v}" for k, v in gates.items()))
 
     bundle = {"model": final, "features": feats, "inputs": list(probe.columns), "kind": kind, "params": params,
-              "version": "v2", "trained_until": f"{d.gameday.max():%Y-%m-%d}", "test_metrics": report["test"][kind]}
+              "version": f"{d.gameday.max():%Y-%m-%d}.{time.strftime('%H%M')}", "trained_until": f"{d.gameday.max():%Y-%m-%d}",
+              "test_metrics": report["test"][kind]}
     joblib.dump(bundle, OUT / "model.joblib")
     (OUT / "team_state.json").write_text(json.dumps(F.team_state(g), indent=1))
     (OUT / "report.json").write_text(json.dumps(report, indent=1, default=float))
@@ -358,8 +385,7 @@ def main():
         if not all(gates.values()):
             log("not promoted: the release gates failed")
             raise SystemExit(1)
-        for f in RELEASE_FILES:
-            shutil.copy2(OUT / f, MODELS_DIR / f)
+        promote(OUT, MODELS_DIR)
         log(f"promoted to {MODELS_DIR}")
 
 

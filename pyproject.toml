@@ -4,11 +4,44 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sikerbet"
-version = "2.1.0"
+version = "2.2.0"
 description = "NFL winner picks from the betting line and Elo ratings"
-requires-python = ">=3.11"
-# Runtime pins live in requirements.txt (app) and requirements-train.txt (training)
-dependencies = []
+readme = "README.md"
+requires-python = ">=3.11,<3.13"  # numpy 1.26.4 has no wheels past 3.12
+# What the app needs at runtime: what Render installs (uv sync --no-dev).
+# numpy, pandas and scikit-learn stay exact: models/model.joblib is pickled with them.
+dependencies = [
+    "Flask==3.0.3",
+    "gunicorn==23.0.0",
+    "joblib==1.4.0",
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "scikit-learn==1.4.2",
+]
+
+[dependency-groups]
+# Training and the weekly data refresh
+train = [
+    "catboost==1.2.5",
+    "lightgbm==4.7.0",
+    "nflreadpy==0.1.5",
+    "optuna==5.1.0",
+    "polars==2.2.0",
+    "pyarrow>=17,<26",  # polars.to_pandas needs it; pyarrow 26 requires numpy 2
+    "scipy==1.17.1",
+]
+# Only experiments/synthetic_data.py
+experiments = ["imbalanced-learn==0.14.2"]
+lint = ["ruff==0.16.9"]
+# `uv sync` installs dev by default: the full suite needs the training stack
+dev = [
+    "pytest==8.3.3",
+    { include-group = "lint" },
+    { include-group = "train" },
+]
+
+[tool.uv]
+default-groups = ["dev"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -16,3 +49,18 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["data", "models"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "UP", "B", "SIM", "RUF100"]
+
+[tool.ruff.lint.per-file-ignores]
+# Experiments silence warnings before importing the ML stack
+"experiments/*" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["sikerbet"]

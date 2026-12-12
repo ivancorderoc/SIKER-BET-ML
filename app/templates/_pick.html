@@ -18,8 +18,8 @@
             <p class="odds__figure">{{ probability }}<span class="odds__unit"> %</span></p>
             <p class="odds__label">chance to win</p>
             <div class="chance" role="img" aria-label="{{ away }} {{ p_away }} %, {{ home }} {{ p_home }} %">
-                <span class="chance__bar {% if not home_wins %}is-pick{% endif %}" style="flex-grow: {{ p_away }}"></span>
-                <span class="chance__bar {% if home_wins %}is-pick{% endif %}" style="flex-grow: {{ p_home }}"></span>
+                <span class="chance__bar {% if not home_wins %}is-pick{% endif %}" data-share="away" style="flex-grow: {{ p_away }}"></span>
+                <span class="chance__bar {% if home_wins %}is-pick{% endif %}" data-share="home" style="flex-grow: {{ p_home }}"></span>
             </div>
             <div class="chance__legend">
                 <span>{{ away_code }} {{ p_away }} %</span>
@@ -64,7 +64,7 @@
                 <p class="report__note">Starters are players on 60 % or more of snaps over their last four games. Updated {{ injuries_updated }}. The model does not use injuries: the line already prices them in.</p>
             </div>
             {% endif %}
-            <p class="behind__note">A logistic regression reads the line, the total, the implied points and the Elo gap. Elo ratings as of {{ as_of }}. Tested on 2020–2026 games, it picked the winner 66.7 % of the time, the same as betting on the favorite. Treat it as one input among others, never as a guarantee.</p>
+            <p class="behind__note">A {{ model.name }} reads the line, the total, the implied points and the Elo gap{% if neutral %} (no home edge: neutral site){% endif %}. Elo ratings as of {{ as_of }}. Tested on {{ model.test_seasons }} games, it picked the winner {{ model.accuracy }} of the time; always betting on the favorite did {{ model.favorite }}. Treat it as one input among others, never as a guarantee.</p>
         </details>
     </div>
 </section>

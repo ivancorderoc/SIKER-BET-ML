@@ -14,8 +14,8 @@
 <section class="section" aria-labelledby="modelTitle">
     <div class="container split">
         <div class="fig-block">
-            <p class="fig">66.7 %</p>
-            <p>of 2020–2026 games called right, the same as betting on the favorite.</p>
+            <p class="fig">{{ model.accuracy }}</p>
+            <p>of {{ model.test_seasons }} games called right; always betting on the favorite: {{ model.favorite }}.</p>
         </div>
         <div class="prose">
             <h2 id="modelTitle">The model</h2>
@@ -27,14 +27,14 @@
         <details class="behind">
             <summary>How it was built</summary>
             <dl class="behind__grid">
-                <div><dt>Model</dt><dd>Logistic regression</dd></div>
+                <div><dt>Model</dt><dd>{{ model.name|capitalize }}, release {{ model.version }}</dd></div>
                 <div><dt>Inputs</dt><dd>Point spread, over/under line, each team’s implied points, the Elo gap</dd></div>
                 <div><dt>Data</dt><dd>nflverse, every game since 1999</dd></div>
-                <div><dt>Training</dt><dd>2002–2019 to test it, then every season to date for the live model</dd></div>
-                <div><dt>Test, 2020–2026</dt><dd>66.7 % right; always the favorite, 66.7 %; always the home team, 53.7 %</dd></div>
+                <div><dt>Training</dt><dd>{{ model.train_from }}–2019 to test it, then every season to {{ model.trained_until }} for the live model</dd></div>
+                <div><dt>Test, {{ model.test_seasons }}</dt><dd>{{ model.accuracy }} right; always the favorite, {{ model.favorite }}; always the home team, {{ model.home }}</dd></div>
                 <div><dt>Tried and dropped</dt><dd>LightGBM, CatBoost, recent form, rest days, weather, synthetic data</dd></div>
             </dl>
-            <p class="behind__note">Code and the full report: <a class="text-link" href="https://github.com/ivancorderoc/ML_NFL_BET">ML_NFL_BET on GitHub</a></p>
+            <p class="behind__note">Code and the full report: <a class="text-link" href="https://github.com/ivancorderoc/SIKER-BET-ML">SIKER-BET-ML on GitHub</a></p>
         </details>
     </div>
 </section>

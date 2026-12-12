@@ -21,8 +21,8 @@ games: train 4796 (2002-2019) · test 1881 (2020-2026, up to 2026-12-10)
 
 ## Optuna search (lines + Elo)
   logreg   optuna  35 trials in     2s · 13 pruned · best logloss 0.6093 acc 0.661
-  lgbm     optuna  65 trials in    60s · 33 pruned · best logloss 0.6132 acc 0.661
-  catboost optuna  32 trials in    36s · 16 pruned · best logloss 0.6118 acc 0.656
+  lgbm     optuna  65 trials in    59s · 33 pruned · best logloss 0.6132 acc 0.661
+  catboost optuna  32 trials in    35s · 16 pruned · best logloss 0.6118 acc 0.656
 
 ## Tuned models on the test seasons
   logreg                   acc 0.667 · logloss 0.6079 · brier 0.2103 · auc 0.728
@@ -39,13 +39,9 @@ games: train 4796 (2002-2019) · test 1881 (2020-2026, up to 2026-12-10)
     2025  model 0.658 · favorite 0.658 · 284 games
     2026  model 0.674 · favorite 0.679 · 193 games
 
-## Synthetic data (best model, lines + Elo, test seasons)
-  real data only               acc 0.667 · logloss 0.6079 · brier 0.2103 · auc 0.728
-  SMOTE to 50/50               acc 0.667 · logloss 0.6148 · brier 0.2131 · auc 0.728
-  real + jittered copy         acc 0.667 · logloss 0.6071 · brier 0.2100 · auc 0.729
-  real + column-shuffled rows  acc 0.669 · logloss 0.6178 · brier 0.2145 · auc 0.724
+## Calibration (test, logreg): slope 1.03 · intercept -0.04 · ECE 0.030
 
 ## Final model: logreg, refit on 2002-2026
   importance: elo_diff 0.33, elo_prob 0.31, spread_home 0.14, away_implied 0.11, home_implied 0.10, total_line 0.01
 
-## Release gates: pass accuracy_at_least_min True, within_gap_of_favorite True, probabilities_inside_0_1 True, monotonic_in_spread True
+## Release gates: pass accuracy_at_least_min True, within_gap_of_favorite True, probabilities_inside_0_1 True, monotonic_in_spread True, calibrated True, data_not_older_than_release True, log_loss_not_worse True

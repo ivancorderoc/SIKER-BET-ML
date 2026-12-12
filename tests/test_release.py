@@ -4,7 +4,6 @@ import math
 import pytest
 
 
-
 def test_probability_is_a_probability(release):
     """MODEL-7"""
     p, _ = release.predict_home_win("BUF", "KC", "BUF", -3, 45)

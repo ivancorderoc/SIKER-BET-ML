@@ -5,15 +5,22 @@ Run from the repo root (pip install -r requirements-train.txt): python experimen
 import warnings
 
 warnings.filterwarnings("ignore")
-import numpy as np, pandas as pd
-from sikerbet import GAMES_CSV, features as F, train as T
+import numpy as np
+import pandas as pd
+
+from sikerbet import GAMES_CSV
+from sikerbet import features as F
+from sikerbet import train as T
+
 g = F.build(F.load_games(GAMES_CSV))
 d = g[g.played & (g.home_score != g.away_score) & (g.season >= 2002)].copy()
 WEST = {"SEA", "SF", "LAR", "LAC", "LVR", "ARI"}  # Pacific or Mountain-ish road teams
 d["rest_diff"] = d.home_rest - d.away_rest  # a plain column here, for the raw tables below
 hour = pd.to_numeric(d.gametime.str[:2], errors="coerce")  # kickoff, US Eastern
-d["short_week_home"] = (d.home_rest <= 4).astype(int); d["short_week_away"] = (d.away_rest <= 4).astype(int)
-d["off_bye_home"] = (d.home_rest >= 13).astype(int); d["off_bye_away"] = (d.away_rest >= 13).astype(int)
+d["short_week_home"] = (d.home_rest <= 4).astype(int)
+d["short_week_away"] = (d.away_rest <= 4).astype(int)
+d["off_bye_home"] = (d.home_rest >= 13).astype(int)
+d["off_bye_away"] = (d.away_rest >= 13).astype(int)
 d["thursday"] = (d.weekday == "Thursday").astype(int)
 d["primetime"] = (hour >= 19).astype(int)
 d["west_early_away"] = (d.away_team.isin(WEST) & (hour <= 13)).astype(int)   # west-coast team at 1 pm ET
