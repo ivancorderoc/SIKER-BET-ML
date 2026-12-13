@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T11:19",
+ "generated": "2026-12-13T12:13",
  "season": 2026,
  "games": [
   {
@@ -13,7 +13,7 @@
    "neutral": false,
    "favorite": "CLE",
    "spread": -3.0,
-   "total": 35.5,
+   "total": 36.5,
    "injuries": {
     "home": {
      "report_out": true,
@@ -43,8 +43,8 @@
    "away": "CHI",
    "neutral": false,
    "favorite": "CHI",
-   "spread": -15.5,
-   "total": 40.5,
+   "spread": -16.5,
+   "total": 39.5,
    "injuries": {
     "home": {
      "report_out": true,
@@ -81,7 +81,7 @@
    "neutral": false,
    "favorite": "DEN",
    "spread": -3.0,
-   "total": 42.5,
+   "total": 43.5,
    "injuries": {
     "home": {
      "report_out": true,
@@ -153,7 +153,7 @@
    "away": "IND",
    "neutral": false,
    "favorite": "PHI",
-   "spread": -3.0,
+   "spread": -2.5,
    "total": 42.5,
    "injuries": {
     "home": {
@@ -313,7 +313,7 @@
    "away": "TEN",
    "neutral": false,
    "favorite": "DET",
-   "spread": -10.0,
+   "spread": -9.5,
    "total": 53.5,
    "injuries": {
     "home": {
@@ -522,12 +522,18 @@
    "neutral": false,
    "favorite": "JAX",
    "spread": -6.5,
-   "total": 38.5,
+   "total": 37.5,
    "injuries": {
     "home": {
      "report_out": true,
      "qb": null,
-     "starters": []
+     "starters": [
+      {
+       "name": "Parker Washington",
+       "position": "WR",
+       "status": "Out"
+      }
+     ]
     },
     "away": {
      "report_out": true,
